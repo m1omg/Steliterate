@@ -439,6 +439,11 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
 - **`protonFate` is `'decays'`, not `'decay'`** (12 Oct): `newGame({ protonFate: 'decay' })` gets
   the seed's drawn fate without a word (a check thought it was testing decay on a stable game).
   `tsx` runs a check without type-checking it; `tsc` catches it, so run `tsc` before trusting one.
+- **A made-up Dark Era game must be able to live until its moment** (27 Dec, `browser/vacuum`): a
+  game set to the Dark Era and played on ends in Silence or The Will Fails first unless matter
+  decays (`'decays'`: a stable game's late tunnelling collapse takes the settlements), its people
+  live in a leptonic settlement (Kin on matter die), and its energy, Resolve, Continuity and people
+  are held each turn.
 - **Worlds in a late save are often rogue already** (12 Oct): close passes fling most loose by the
   Degenerate Age (both worlds of the turn-119 save's holes). A rogue world builds nothing around its
   star and gets no light, so a check meaning a world still bound to its star sets `rogue: false`
@@ -1651,6 +1656,8 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   - A new instrument: a `Voice` in `score.ts`, its oscillators in `OSCILLATORS` (full and below
     high quality: `mostAtOnce` and the films check count from these, so `cue.ts` must make exactly
     these), its ring in `TAIL`, its level in `LEVEL` and room in `WET` (`cue.ts`), its `Play`.
+  - `silence` (a beat) stops the music dead, room and echo with it, until the title, or until
+    `silenceTo` (27 Dec): nothing may be struck in between, and what sounds is cut off.
   - Quality: below `'high'` (a touch device's default is medium) the lighter instruments (`low`
     in `Out`); at `'low'` no room. `playCue` takes it from the settings (`Film.tsx`).
   - Levels: `node tools/cue-levels.mjs [film...] [--fate=stable] [--stems]` renders each film's
@@ -2172,10 +2179,28 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   (λ = log10 η, by `hashSeed('vacuum-fall:'+seed)` through `fallQuantile`), `fallChance(v, from, to)`
   (the distribution's, given that we lasted: the forecast), `HIGGS_FALL` (the two-piece normal in
   z = √ln(λ/2): mode 0.5515, 0.0745 below, 0.1135 above, least squares on the five quantiles after
-  the horizon conversion), `LANDSCAPE_FROM`/`TO` (34, 122). `checkEndings` ends 'endurance' with
-  `VACUUM_ENDING` after the Works, before the Fade; `VACUUM_EPILOGUE` (`works.ts`), picked by name in
-  `Story.tsx`. The forecast `vacuumForecast` (`forecast.ts`, kind 'vacuum'); the Chronometer's
+  the horizon conversion), `LANDSCAPE_FROM`/`TO` (34, 122). `checkEndings` ends 'defeat' (since 27
+  Dec; 'endurance' before) with `VACUUM_ENDING` after the Works, before the Fade; `VACUUM_EPILOGUE`
+  (`works.ts`), picked by name in `Story.tsx`. **Never read `outcome.kind` for the interface: use
+  `outcomeKind(outcome)`**, as a game finished before 27 Dec says 'endurance' in its save. The forecast `vacuumForecast` (`forecast.ts`, kind 'vacuum'); the Chronometer's
   `deepMilestonesFor(fate, vacuum)`; the False Vacuum event's `bind`; the picker in `Menu.tsx`.
+- **The Other Side** (27 Dec): only where `fallKnown(state)` (known, and not stable).
+  `reading_the_wall` (`TechDef.needsFall`, `techVisible`; the grid shows "???" until `vacuumKnown`),
+  `WRITING` = `writing_on_the_wall` (`works.ts`, `WRITING_CONTINUITY` 50, `epilogueFor` by the
+  vacuum). `WorkDef.waits` ('heart' or 'wall') marks the two Works that are finished before they end
+  the game: `checkEndings` skips them in its loop, gives the Aeon Seed at the last horizon, and the
+  Writing as the vacuum falls (`stands(WRITING)`, else the defeat). `workDone` is the one test for a
+  full bar. The forecast's words: `writingWords` (`forecast.ts`). Another civilization can never
+  meet its condition (`workRequirementMet`), as with the Aeon Seed.
+  - The autoplayer (`auto.ts`, ours alone and only where the fall is known, so a Stable game plays
+    as before, line for line): `racing` (the Dark Era, a Work under way) stops research
+    (`pickResearch`), sets the pace (`planPace`: +1 in a metastable vacuum while the reserve lasts,
+    as minds put as much into a Work in a quick turn), shortens `planThreads`' horizon to
+    `workTurnsLeft` and holds off `planDarkSleep`; `seedInTime` puts `conformal_mathematics` before
+    `reading_the_wall` only when the Aeon Seed can still be done. Without them it began the Writing
+    and took the twenty-turn Long Sleep the same turn.
+  - With nothing studied a Work gets all our insight (`researchAndWorks`): the Research window's
+    Pause research button, its eyebrow, the prompt's and the HUD's tips say so (`IDLE_STUDY`).
 - **What the late Dark Era's noise makes** (7 Nov): `src/game/sim/fluctuations.ts`.
   `echoesOfThePast` and `mindsOutOfNothing` (the player's, as the turn passes each date: `ECHO_DATES`,
   `MINDS_FROM` 50, `MANY_MINDS_FROM` 52, events `echo_voice`/`page`/`sky`/`lost`,
@@ -2200,9 +2225,18 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   gets the args, and may give the title: `FilmArgs.vacuum` picks the cut; `filmArgsOf` sets it).
   Their scores in `score.ts` (`cloud`, `end_vacuum`, `FATE_SCORES['end_vacuum:landscape']`);
   `Score.silence` drops what is struck from that beat to the title and cuts what sounds across it,
-  and `outlet` (`cue.ts`) shuts the bus at the beat and opens it for the title. `Film.tsx` and
-  `export.ts` pass `args.vacuum ?? args.fate` as the cue's cut. `tools/film-render.mjs --vacuum=
-  --eta=`. The reel's `timecode` writes an η past 10²¹ as a power.
+  and `outlet` (`cue.ts`) shuts the bus at the beat and opens it for the title, or at
+  `Score.silenceTo` if the score goes on (27 Dec). `cueCut(id, args)` (`films.ts`) says which cut of
+  its score a film plays (`Film.tsx`, `export.ts`): by the vacuum for `end_vacuum` and
+  `end_other_side`, else by the fate. `tools/film-render.mjs --vacuum= --eta=` (give an η as the
+  game would, 613 or 1e80: without it the timecode reads 10¹²⁰ years), `tools/cue-levels.mjs
+  --vacuum=`. The reel's `timecode` writes an η past 10²¹ as a power.
+- **The Other Side's film** (27 Dec): `end_other_side` in `endings.ts`, two cuts. `vacuumParts` holds
+  what it shares with `end_vacuum` (the mind thinking, the chart); `WRITTEN` the five broad strokes
+  (place, height, width, a Thread's colour each), `writtenAt(v)` their height and `writtenColour(v)`
+  their colour along the line: the strokes, the wall's edge (`edgeAt`), the disc's light and the
+  first light (`dawn`, painted) all come from it. `heptagons(rings)` tiles Poincaré's disc (three at
+  each corner), `slide(p, d)` moves a point of it with every distance kept.
 - `tools/checks/darkgame.ts` (`darkGame(settings, seed)`): a Dark Era game for the unit checks.
 
 ## Music tooling
@@ -2436,3 +2470,4 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
 | flare turns cost people for their time too, thin gas (1 Nov) | 181 | 69 victories, Degenerate Age 102 turns; by fate decay 109 / 148, stable 30 / 81, curvature 42 / 71; Harsh 148 / 29 / 92; begun in the Interregnum 186 / 74 / 109, 297 reaching the Dusk; within the noise |
 | the Twilight Interregnum paced as the Long Dusk: its Tide ×1.27 at Standard, its old red dwarfs' deaths from 10⁸ years in (7 Nov; at /next/ only) | 181 | games begun in the Dusk: all 300 as before, 69 victories, Degenerate Age 102 turns. Begun in the Interregnum (`--interregnum`): 198 / 122 / 120, 291 of 300 reaching the Dusk (the old code on the same 300: 186 / 74 / 109, 297). The longer age (about 134 turns at the autoplayer's pace, where it was 60 at the Tide) gives more growth: the Aeon Seed 92 (64 before), the Long Thought 30 (10), the Recurrence 76 (112), The Fade 43 (67), Silence 53 (39), nine games silent within the Interregnum (three before) |
 | the Dark Era's six: the vacuum a setting (Stable the default), minds out of nothing and The Unbidden, the echoes, the cloud and its stop, Szilard Engines (a deliberate choice, researched by the autoplayer only when it would light one) (7 Nov; at /next/ only) | 181 | Stable: 69 victories, Degenerate Age 102 turns, the reference's totals; 5 of 300 end differently (two Fades become Recurrences, two Recurrences Fades), every victory as before (67 on the same turn, 2 a turn later). Harsh 151 / 29 / 92. Begun in the Interregnum 199 / 122 / 120, 291 reaching the Dusk. `--vacuum=higgs` 222 / 64 (158 "The True Vacuum": in place of 112 Recurrences, 37 Fades, 3 Silences, 1 Will Fails, and 5 of the 10 Long Thought victories); `--vacuum=landscape` 186 / 69 (117 "The Final State"); `--vacuum=unknown` 200 / 67 (80 Higgs, 109 landscape, 111 stable among these seeds). The autoplayer lights no Szilard Engine in any run. Before the fix it took their research in nearly every Dark Era game, and research halves a Great Work's insight: 179 / 68 |
+| the vacuum's falls as defeats, Reading the Wall, The Writing on the Wall and The Other Side, only where the vacuum is known to fall; the autoplayer racing it (27 Dec) | 181 | Stable, Harsh (151 / 29 / 92) and begun in the Interregnum (199 / 122 / 120): line for line as before. `--vacuum=higgs` 113 / 113 (67 Aeon Seed, 46 The Other Side; 113 "The True Vacuum"; by fate decay 82 / 148, stable 19 / 81, curvature 12 / 71); `--vacuum=landscape` 110 / 110 (67 Aeon Seed, 34 The Other Side, 9 Long Thought; 65 "The Final State", 51 The Fade; decay 82, stable 16, curvature 12); `--vacuum=unknown` 134 / 89 (22 The Other Side). With the falls as defeats and nothing else: 64, 69 and 112. The Writing at 1,500 insight and 250 energy, not 1,200 and 200: 107 and 103. Harsh with a metastable vacuum 77, a landscape one 72; Gentle with a metastable one 145 |

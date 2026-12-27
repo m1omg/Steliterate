@@ -9,7 +9,7 @@ the entry point; the details are in the other notes, and every section says wher
 Keep it spoiler-light, like everything the player may read. The stranger minds and the endings
 are in `docs/spoilers/`, for you only: never repeat them to the player.
 
-## 0. Start here (14 Nov)
+## 0. Start here (27 Dec)
 
 ### Where things stand
 - **ONLY to /next (7 Nov, the player: "ok, to be clear, ONLY to /next"):** the work since 6 Nov
@@ -19,9 +19,21 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   merged from the work branch.
 - **At /next/** (`index-BtiAGAlZ.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
   Nov), and the Dark Era's six (§3; at /next/ since 14 Nov).
-- **In flight:** nothing. §6 lists what waits on the player.
+- **In flight: the vacuum's falls as defeats, and The Other Side** (§3, 27 Dec). It is on the work
+  branch, validated and pushed, **not at /next/ yet**: its four previews went to the player on 27
+  Dec, and it waits for their word on them. Then:
+  1. `git push origin claude/epic-wozniak-lyhulf:next`, never a PR into `main`;
+  2. check that `/next/` serves the build's `index-*.js` (and `main`'s address still its own);
+  3. write it down: here, CLAUDE.md ("ONLY to /next") and SESSION-NOTES.
 
-### The last thing done (6 to 14 Nov)
+### The last thing done (26 and 27 Dec)
+- The player asked for the vacuum's endings to be defeats and for a new ending "where one seeds the
+  new vacuum with the pattern of one civilization". Three questions, then a plan, approved on 27
+  Dec; built, tuned on the harness and validated the same day (§3; CHANGELOG, "The vacuum's falls
+  are defeats"; SESSION-NOTES, "Then (26 and 27 Dec)").
+- They also asked for the ideas and the Slovak glossary: told (§6, 1 and 7), no pick yet.
+
+### Before it (6 to 14 Nov)
 - The Dark Era's six (§3; CHANGELOG, "The Dark Era's six"; SESSION-NOTES, "Then (6 and 7 Nov)").
   It was built and validated on 7 Nov, harness and all, after two fixes the validation found:
   `27628d7` makes Szilard Engines a deliberate choice, researched only when one would be lit;
@@ -417,10 +429,25 @@ has the figures for each.
   `7c2e3df`, script `index-BtiAGAlZ.js`; CHANGELOG, "The Dark Era's six". Checks: `unit/vacuum`,
   `unit/dark-fluctuations`, `unit/szilard`, `browser/vacuum`, `browser/cloud-film`.
 
-## 4. Baselines (7 Nov)
+- **The vacuum's falls are defeats, and The Other Side** (27 Dec; on the work branch, to /next/ after
+  the player's word): "vacuum bubble endings should be defeat, but also make a new ending where one
+  seeds the new vacuum with the pattern of one civilization, preserving it in some form".
+  - The True Vacuum and The Final State are defeats, in older finished games too (their saves
+    untouched: `outcomeKind`).
+  - Only where the vacuum is known to fall: *Reading the Wall* (Black Hole Age, 1,000 insight), then
+    the Great Work *The Writing on the Wall* (Dark Era, 1,200 insight and 200 energy, Taint under
+    30). Finished, it waits for the fall; with Continuity at least 50 then, the victory **The Other
+    Side**, with its own film in two cuts.
+  - Pause research in the Research window; the ending screen says Victory or Defeat, and a defeat's
+    title is red.
+  - Stable, Harsh and games begun in the Interregnum play line for line as before. Metastable 113 /
+    113, Landscape 110 / 110, Unknown 134 / 89 of 300.
+  - Checks: `unit/vacuum`, `browser/vacuum`, `browser/films`. DESIGN has the physics' sources.
 
-These are from the last validation of a rule change, the Dark Era's six (7 Nov, `c5851f8`; at
-/next/ only).
+## 4. Baselines (27 Dec)
+
+These are from the last validation of a rule change, the vacuum's falls as defeats and The Other
+Side (27 Dec; on the work branch).
 
 | | The game |
 |---|---|
@@ -433,7 +460,7 @@ These are from the last validation of a rule change, the Dark Era's six (7 Nov, 
 | By fate | decay 108 / 148, stable 29 / 81, curvature 44 / 71 |
 | 300 at Harsh | 151 / 29 / 92 |
 | 300 begun in the Interregnum | 199 / 122 / 120, 291 of them reaching the Dusk |
-| 300 by vacuum (`--vacuum=`) | Metastable 222 / 64, landscape 186 / 69, Unknown 200 / 67 |
+| 300 by vacuum (`--vacuum=`) | Metastable 113 / 113, landscape 110 / 110, Unknown 134 / 89 (222 / 64, 186 / 69 and 200 / 67 while the falls counted as Endurance) |
 | 900 games | 444 / 160 / 70 (15 Oct, not run since) |
 
 - **Noise:** with real neighbours, two runs of the same rules can differ by 32 survivors and 37
@@ -489,17 +516,14 @@ Start none of these without their word.
 1. **The rest of the Dark Era brainstorm** (4 Nov): six of the nine ideas are built (§3, the Dark
    Era's six). Three are still offered, the player to pick any: the ladder of odds (the deep-time
    ruler's rungs), the horizon making matter again, and thoughts as the currency (SESSION-NOTES,
-   "Open threads").
+   "Open threads"). They asked to be reminded of them on 26 Dec, and were; no pick yet.
 2. **The other 16 films as videos** (offered 2 Nov). Use `tools/film-render.mjs`, one film at a
    time. Each takes about 10 minutes at 1080p here.
 3. **Firefox.**
    - The container has no Firefox; software-drawn Chromium stands in for it.
    - The player said Firefox ran the films "very slow". That was before the fixes of 15 Oct;
      how they play there now is not known.
-4. **Offers with no answer** (12 and 13 Oct, the audit of 31 Oct, and 7 Nov):
-   - the vacuum's two endings counted as Defeat rather than Endurance (7 Nov). As built they count
-     as Endurance, so with the Metastable vacuum 41 games that would have been lost later count
-     as survivals;
+4. **Offers with no answer** (12 and 13 Oct, and the audit of 31 Oct):
    - pulsar beams in line with real pulsars, or a stated bend;
    - Burst Catchers in neighbouring systems banking a share of a burst at η 68;
    - a rogue world's Coldminds at the dark-sky half upkeep;
@@ -523,7 +547,9 @@ Start none of these without their word.
    - everything live at once;
    - about 40,000 words.
 
-   SESSION-NOTES, "Picking up", has the rest.
+   SESSION-NOTES, "Picking up", has the rest. Asked on 26 Dec whether the glossary "is still present
+   in the repository": it never was, only this plan; Cosmogenesis Neo, another repository of
+   theirs, has an EN/SK switch whose terms could start ours (offered, not looked at).
 8. **Krea:** a second Dark track to replace the old drone. Measure it and let them hear it before
    it goes in.
 9. **The friend's word on the magnifier mode** (`?lowvision`). Not built: read-aloud, moving the
@@ -546,7 +572,8 @@ Start none of these without their word.
     - collectors after the Stelliferous era.
 
 Done and off this list: the switch (27 Oct), the gone civilizations' answers (PR
-m1omg/Steliterate#53), and the films' second cut, which the films of 1 and 2 Nov overtook.
+m1omg/Steliterate#53), the films' second cut, which the films of 1 and 2 Nov overtook, and the
+vacuum's endings as Defeat (27 Dec).
 
 ## 7. Working in a fresh container
 
@@ -580,8 +607,11 @@ m1omg/Steliterate#53), and the films' second cut, which the films of 1 and 2 Nov
 7. **Films and music:**
    - `node tools/film-render.mjs <film> <out.mp4> --size=1920x1080 --fps=30 --jpeg --ffmpeg=<path>`
      renders a film.
-     - It runs on a fixed port (5179), so render one film at a time.
-     - ffmpeg comes from `pip install imageio-ffmpeg`.
+     - It runs on a fixed port (5179), so render one film at a time, or two at once from two
+       scratch copies of the tree, each with its own port in the tool (27 Dec: about 15 frames a
+       second each at 1080p with `--jpeg`, some 100 s a film).
+     - ffmpeg comes from `pip install imageio-ffmpeg`, or is at `/usr/local/bin/ffmpeg` (27 Dec).
+     - A vacuum's film wants `--vacuum=` and its own `--eta=` (613, or 1e80).
      - Give an absolute output path in the scratchpad.
    - `node tools/cue-levels.mjs [film…] [--stems]` measures each cue's peak and loudness.
    - Send the player a preview before shipping.
@@ -636,6 +666,10 @@ The full list is in DEV-NOTES, "Gotchas".
   PRs, merges, workflow runs.
 - **`protonFate` is `'decays'`, not `'decay'`.** `tsx` runs a check without type-checking it, so
   run `tsc` too.
+- **A check's made-up Dark Era game must be able to live until its moment** (27 Dec): matter that
+  decays (stable matter's late collapse takes settlements), a leptonic settlement (Kin on matter
+  die), and energy, Resolve, Continuity and people held each turn. Else it ends in Silence or The
+  Will Fails first.
 - **Worlds in a late save are often rogue already.** A check that means a bound world sets `rogue:
   false` first.
 - **An `rm` of a path built from variables** is blocked by a safety check: write `"${VAR:?}"/…`.

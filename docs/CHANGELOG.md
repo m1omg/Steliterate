@@ -5223,3 +5223,101 @@ reason.
   vacuum's ending in both cuts). They saw and heard them and said "Go for it." (13 Nov). It went to
   /next/ on 14 Nov as `7c2e3df`, script `index-BtiAGAlZ.js`; the main address keeps PR
   m1omg/Steliterate#60.
+
+## The vacuum's falls are defeats, and a new ending where its wall carries us: The Other Side (27 Dec; previews to the player first, then /next/ only)
+
+The player (26 Dec): "vacuum bubble endings should be defeat, but also make a new ending where one
+seeds the new vacuum with the pattern of one civilization, preserving it in some form, if there
+isn't such an ending already". There was none: the nearest, The Aeon Seed, writes across Penrose's
+seam as the Heart evaporates, not into a falling vacuum. Asked three things, they chose: the wall
+carries our pattern, a Great Work finished before the fall, its date hidden ("Meet the wall"); a
+film of its own; and our pattern whole, Continuity at least about 50 as the vacuum falls. Planned
+and approved on 27 Dec.
+
+**The vacuum's falls** (`src/game/vacuum.ts`, `sim/endings.ts`):
+- The True Vacuum and The Final State are defeats, where they counted as Endurance (7 Nov). A Great
+  Work finished first still wins, as before.
+- Their last words console no one now: "You lasted as long as this universe did" became "Whatever
+  you meant to finish is not finished, and there is no one left to know it", and for the final state
+  "Nothing that ever lived had longer than you, and all that time was not enough".
+- A game finished so before this reads as a defeat too (`outcomeKind`): its save says "endurance"
+  still and is left as it is.
+- The ending screen says how many of us "were left as the vacuum fell", where it said "remain", and of
+  another civilization still alive "there until the vacuum fell", not "still out there".
+
+**The Other Side** (a victory; `data/works.ts`, `data/techs.ts`), only where the vacuum is known to
+fall: chosen Metastable or Landscape, or Unknown once the Vacuum Question has said so (`fallKnown`).
+In a Stable game nothing of it is seen, and in an Unknown one the research shows as "???" until the
+Vacuum Question is answered.
+- *Reading the Wall* (research, Black Hole Age, continuity, 1,000 insight, speculative).
+- *The Writing on the Wall* (a Great Work, the Dark Era only: 1,200 insight and 200 energy, as the
+  Garden of Embers; Taint under 30). Finished, it ends nothing: it waits for the vacuum to fall
+  (`WorkDef.waits: 'wall'`; the Aeon Seed's is `'heart'`). If Continuity is at least 50 then, the
+  broad shape of us goes through: the victory. Below it, or with Taint at 30, a defeat.
+- The forecast of the fall says how far the Writing is, and once it is finished whether we are whole
+  enough for it to carry; Continuity's tip gives the line it needs. The Vacuum Question's answer
+  hints at it.
+- Metastable it is a race (the fall comes about 8 to 15 turns into the Dark Era at the Tide).
+  Landscape there is time, and staying whole for some 32 to 38 turns is the hard part; Szilard Engines burn
+  what it needs.
+- The plan said about 1,500 insight and 250 energy, to be tuned so that 110 to 150 of 300 games live
+  in each: at that price 107 and 103 did.
+
+**Its film** (`end_other_side`, 36 beats at 84, 26 s, a Metastable and a Landscape cut): it begins
+as the vacuum's own does, a mind thinking in the dark; we write what we are across the dark, broad
+strokes and one colour for each Thread; the chart of what lies below; the wall comes and its edge
+takes the shape of what we wrote; two beats of black; the space inside, opening from a point,
+endless (Poincaré's disc, tiled with heptagons, its edge the wall, from within infinitely far); and
+its first light, even to the eye, then with its contrast raised uneven where we were. Its music has
+a melody of its own, five notes for the five Threads (A♭ Lydian; the Landscape cut F Dorian): it
+holds its breath as the wall passes (`Score.silenceTo`) and goes on with the new space's light. The
+vacuum's own film is a defeat's now, grey, "Defeat", with the new last words.
+
+**The physics, and where it bends** (the Codex, "The vacuum"):
+- What bends a bubble's wall is felt in the open space inside it as a faint unevenness on the
+  largest scales of its first light (Garriga 1996): so only the broad shape of us goes through, no
+  names, no memories, no minds. Whether a civilization could send a message into a new universe was
+  asked seriously by Garriga, Mukhanov, Olum & Vilenkin (2000), who found black holes would
+  intercept nearly every one.
+- Bent, and said so: a wall that has crossed the dark at nearly light speed carries so much energy that
+  nothing we could build would mark it; and behind the Higgs vacuum's wall space should collapse
+  almost at once (Coleman & De Luccia 1980). The game leans on a conjecture that such a collapse can
+  turn and open again (Garriga, Vilenkin & Zhang 2013). A landscape vacuum that falls to flat space
+  does not collapse.
+
+**Pause research** (the Research window): a button beside the current project; until now only the
+prompt as a project finished could pause. While a Great Work is under way and nothing is studied, all
+our insight goes to the Work, not half (as the rules always had it; the window and the prompt said
+half was kept for later). A Work's card shows the turns left at what goes into it now.
+
+**Also:**
+- The ending screen says Victory or Defeat, as the films' cards do ("An ending" and "The end" until
+  now), and a defeat's title is red, as the code meant: another style rule had won over it.
+- A film's title on an upright phone keeps its underline over the word below it, not through it
+  (`reel.ts`: placed by the frame's shorter side, as the words are).
+- `tools/cue-levels.mjs` gains `--vacuum=`.
+- **The autoplayer** (only where the vacuum is known to fall): it studies the wall first in the Black
+  Hole Age, or the Aeon Seed's mathematics where the Seed can still be done before the Heart
+  evaporates (`seedInTime`); in the Dark Era it leaves an Aeon Seed that can no longer be done,
+  takes the Work nearest done (in a landscape vacuum the Writing last), studies nothing beside it,
+  quickens before a metastable fall while the reserve lasts, and cools and puts to sleep no mind
+  that is writing; with the wall written it sleeps until the fall.
+- Saves: nothing changes shape (`civ.works` and `civ.techs` take any id); no `SAVE_VERSION` bump. No
+  dice are added: every seed's galaxy as before.
+- **Harness** (300 standard competent games each, survive / victories / Degenerate Age turns):
+  - **Stable** (the default) 181 / 69 / 102, **Harsh** 151 / 29 / 92, **begun in the Interregnum**
+    199 / 122 / 120: the same as before, line for line.
+  - **Metastable** (`--vacuum=higgs`) 113 / 113 / 102: 67 The Aeon Seed, 46 The Other Side; 113 The
+    True Vacuum, 62 Silence, 7 The Will Fails, 5 The Fade. By fate decay 82 / 148, stable 19 / 81,
+    curvature 12 / 71. (Before, 222 / 64; with the falls as defeats and nothing else, 64 / 64.)
+  - **Landscape** 110 / 110 / 102: 67 The Aeon Seed, 34 The Other Side, 9 The Long Thought; 65 The
+    Final State, 66 Silence, 51 The Fade, 8 The Will Fails. By fate decay 82 / 148, stable 16 / 81,
+    curvature 12 / 71. (Before, 186 / 69; 69 / 69.)
+  - **Unknown** 134 / 89 / 102: 62 The Aeon Seed, 22 The Other Side, 5 The Long Thought, 45
+    Recurrence; 40 The True Vacuum, 27 The Final State. (Before, 200 / 67; 112 / 67.)
+  - Harsh and Metastable 77, Harsh and Landscape 72 (Harsh and Stable 151); Gentle and Metastable
+    145.
+- Checks: `unit/vacuum` (the falls as defeats, an old game read as one, the research and the Work only
+  where the vacuum is known to fall, the Work waiting, Continuity 50 and 49.9, Taint 29 and 30),
+  `unit/film-scores`; `browser/vacuum` (the grid, the card, Pause research, each fall played to its
+  turn and the ending screen), `browser/films` (both films in both cuts, the levels).

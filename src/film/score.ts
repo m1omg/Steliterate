@@ -950,8 +950,8 @@ export const SCORES: Record<FilmId, Score> = {
     dyn: [0.55, 0.6, 0.7],
   },
   // The Other Side (27 Dec): A♭ Lydian, five notes, one for each Thread, set down on the flute over
-  // the harp's strokes as we write; lower under the chart; a step up on the horn as the wall comes,
-  // a breath of noise rising under it; and on the melody's last note, at beat 18, everything holds
+  // the harp's strokes as we write; lower under the chart; a step up on the analog lead as the wall
+  // comes, a breath of noise rising under it; and on the melody's last note, at beat 18, everything holds
   // its breath. At 20, with the new space's light, it goes on: the chord comes home across the
   // silence, and the same five notes are whole again in the choir's voice, then once more over the
   // first light, to an added ninth under the title
@@ -966,7 +966,7 @@ export const SCORES: Record<FilmId, Score> = {
     melody: [
       { at: 1 },
       { at: 7.5, shift: -2, amp: 0.8 },
-      { at: 13.25, shift: 1, voice: 'horn', amp: 0.9 },
+      { at: 13.25, shift: 1, voice: 'lead', amp: 0.9 },
       { at: 20.5, voice: 'voice' },
       { at: 26, shift: 4, octave: -1, amp: 0.95 },
       { at: 31.25, drop: 3, voice: 'lead', amp: 0.6 },
@@ -1026,7 +1026,7 @@ export const FATE_SCORES: Record<string, Score> = {
     melody: [
       { at: 1, amp: 0.9 },
       { at: 7.5, shift: 2, octave: -1, amp: 0.75 },
-      { at: 13.25, shift: -1, voice: 'horn', amp: 0.8 },
+      { at: 13.25, shift: -1, voice: 'lead', amp: 0.8 },
       { at: 20.5, shift: 3, voice: 'voice', amp: 0.85 },
       { at: 26, shift: -1, amp: 0.9 },
       { at: 31.25, drop: 3, voice: 'lead', amp: 0.55 },

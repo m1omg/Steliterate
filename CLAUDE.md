@@ -73,8 +73,10 @@ echo) and the Long Dusk's film at the Last Gas in a game begun in the Interregnu
 **ONLY to /next (7 Nov, the player: "ok, to be clear, ONLY to /next"):** the work since then goes to
 `next` alone, with no PR into `main`, until the player says otherwise: the Twilight Interregnum paced
 as the Long Dusk (`76a35e7`, at /next/ on 7 Nov), and the Dark Era's six that follow it (`7c2e3df`,
-at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."). A fix wanted at the
-main address is made on a branch from `main`.
+at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."). Then the vacuum's falls
+as defeats and a new ending, The Other Side (27 Dec): on the work branch, its four previews sent, to
+`next` only after the player's word on them. A fix wanted at the main address is made on a branch
+from `main`.
 The player asked me to open and merge these myself, every time, once a batch is
 validated ("Always. You merge pls.", 9 Oct). The old live branch stays behind `main`: never push
 an older commit to it, as Pages builds it too and would put the older build live.
@@ -215,4 +217,8 @@ Long Dusk (7 Nov, at /next/ only): begun in the Dusk the same in all 300; begun 
 198 / 122 / 120, 291 reaching the Dusk. The Dark Era's six (7 Nov, at /next/ only; the vacuum Stable
 by default): 181 / 69 / 102, 5 of 300 ending differently; Harsh 151 / 29 / 92; begun in the
 Interregnum 199 / 122 / 120, 291 reaching the Dusk; `--vacuum=higgs` 222 / 64 (158 of them "The True
-Vacuum"), `--vacuum=landscape` 186 / 69 (117 "The Final State"), `--vacuum=unknown` 200 / 67.
+Vacuum"), `--vacuum=landscape` 186 / 69 (117 "The Final State"), `--vacuum=unknown` 200 / 67. The
+vacuum's falls as defeats, and The Other Side (27 Dec; to /next/ after the player's word): Stable,
+Harsh and begun in the Interregnum the same, line for line; `--vacuum=higgs` 113 / 113 (67 The Aeon
+Seed, 46 The Other Side), `--vacuum=landscape` 110 / 110 (67, 34, and 9 The Long Thought),
+`--vacuum=unknown` 134 / 89.
