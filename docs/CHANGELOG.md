@@ -5321,3 +5321,14 @@ half was kept for later). A Work's card shows the turns left at what goes into i
   where the vacuum is known to fall, the Work waiting, Continuity 50 and 49.9, Taint 29 and 30),
   `unit/film-scores`; `browser/vacuum` (the grid, the card, Pause research, each fall played to its
   turn and the ending screen), `browser/films` (both films in both cuts, the levels).
+- **`browser/turn-slices` measures the turn, not the drawing.** It failed in this container on this
+  build and equally on the one at /next/, which had passed it in November (the timers waiting 250 ms,
+  its bound 100). A frame drawn in software takes 120 ms here (the timers' whole wait was 38 to 91 ms
+  in October's), and one or two came between two timers. The map is not drawn during it now: 32 ms
+  at most, as when the check was made. It also counts the breaths that wait for the timers, so a turn whose
+  breaths never do fails every time, where it had failed only by luck under load. Both faults it
+  guards against were built and tried: each fails it.
+- **Validated:** tsc and the build clean (`index-C9hoXnJT.js`); the playtest; savecompat on its 11
+  saves; all 118 unit checks; all 83 browser checks in three lanes (about 15 minutes in this
+  container), `turn-slices` with the fix above; the harness as above. The four previews (1080p: The
+  Other Side in both cuts, the two defeats) were sent to the player on 27 Dec.

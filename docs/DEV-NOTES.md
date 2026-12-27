@@ -303,6 +303,8 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   the synth's lookahead timer runs every 40 ms. End Turn's breaths wait for the timers at least
   every `TIMER_MS` (40 ms, `turnflow.ts`); the timers' longest wait is bounded by the longest
   slice that cannot be split (a civilization's part of a step), some 100 ms at a sixfold slowdown.
+  The check stops the engine's drawing while it measures (27 Dec): a frame drawn in software holds
+  the page too, as long as 120 ms in some containers.
 - A screenshot of a world close up (20 Oct, the sea pictures): `engine().showSystem(sys, bodyId)`
   fades out, rebuilds the system and then flies to the world, which takes several seconds in the
   software renderer the checks run on. Set `engine().orbitsPaused = true` right after the new game

@@ -63,7 +63,7 @@ the same way (`git push origin <branch>:next`).
 
 ### Which browser checks to run
 - **A small, local fix:** only the checks it touches, by name.
-- **The full suite** (about an hour in three lanes): for a batch of several changes, or for one
+- **The full suite** (about an hour in three lanes; 15 minutes in 27 Dec's container): for a batch of several changes, or for one
   that touches any of:
   - `src/render/`;
   - the turn;
