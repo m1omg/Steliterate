@@ -88,7 +88,8 @@ export function reel2(def: Omit<FilmDef, 'setup'> & { ink?: string }, make: (w: 
       const order = [...new Set(sorted.flatMap((s) => s.assets ?? []))];
       const first = new Set(sorted[0]?.assets ?? []).size;
       if (eager) for (const a of order.slice(0, first)) a.get();
-      const underline: Pt[] = Array.from({ length: 64 }, (_, i) => [w * 0.5 + S * (-0.32 + 0.64 * (i / 63)), h * 0.553 + S * 0.0018 * Math.sin((i / 63) * Math.PI * 2)] as const);
+      // (under the title and over the word below it, both set from the middle by the frame's shorter side: styles.css)
+      const underline: Pt[] = Array.from({ length: 64 }, (_, i) => [w * 0.5 + S * (-0.32 + 0.64 * (i / 63)), h * 0.5 + S * 0.053 + S * 0.0018 * Math.sin((i / 63) * Math.PI * 2)] as const);
       const beat = (t: number) => (t * def.bpm) / 60;
       let layer: HTMLCanvasElement | null = null;
       let lc: CanvasRenderingContext2D | null = null;

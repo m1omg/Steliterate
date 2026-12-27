@@ -197,9 +197,9 @@ export function Setup() {
             value={st.vacuum ?? 'stable'}
             options={[
               { id: 'stable', name: 'Stable', tip: 'Our vacuum is the lowest there is: nothing ends by it, and the Recurrence can come. The game as it has always been.' },
-              { id: 'unknown', name: 'Unknown', tip: 'One of the other three, a third each, and nobody knows which, including you: the Vacuum Question (Black Hole Age) tells. If it can fall, it ends everything without warning.' },
-              { id: 'higgs', name: 'Metastable', tip: 'The Higgs field has a lower state, as the Standard Model’s measured masses say: a bubble of the true vacuum ends everything early in the Dark Era, most likely some 11 of its turns in at Standard, with no warning and no defence. A race to finish a Great Work first.' },
-              { id: 'landscape', name: 'Landscape', tip: 'One of string theory’s many vacua, not the lowest: it falls to its final state late in the Dark Era, always before the Recurrence, with no warning and no defence (Linde 2007). Only a Great Work wins.' },
+              { id: 'unknown', name: 'Unknown', tip: 'One of the other three, a third each, and nobody knows which, including you: the Vacuum Question (Black Hole Age) tells. If it can fall, it ends everything without warning: a defeat, unless a Great Work was finished first.' },
+              { id: 'higgs', name: 'Metastable', tip: 'The Higgs field has a lower state, as the Standard Model’s measured masses say: a bubble of the true vacuum ends everything early in the Dark Era, most likely some 11 of its turns in at Standard, with no warning and no defence: a defeat. A race to finish a Great Work first, one of which exists only where the vacuum falls.' },
+              { id: 'landscape', name: 'Landscape', tip: 'One of string theory’s many vacua, not the lowest: it falls to its final state late in the Dark Era, always before the Recurrence, with no warning and no defence (Linde 2007): a defeat. Only a Great Work wins, one of which exists only where the vacuum falls.' },
             ]}
             onPick={(v) => set({ vacuum: v === 'stable' ? undefined : v })}
           />

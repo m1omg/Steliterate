@@ -1,4 +1,5 @@
 import { TECH_BY_ID } from '../../game/data/techs';
+import { WORK_BY_ID, WRITING, WRITING_CONTINUITY } from '../../game/data/works';
 import { techCost } from '../../game/sim/research';
 import type { Projection } from '../../game/sim/projection';
 import type { GameState } from '../../game/types';
@@ -96,7 +97,7 @@ export function Resources({ s, p }: { s: GameState; p: Projection }) {
         <span class={`mono ${s.gfe < 0.7 ? 'warn' : 'dim'}`}>{pct(s.gfe)}</span>
       </div>
       {s.era === 'dark' && (
-        <div class="res" data-tip={`Continuity: how intact the pattern of you still is. Every turn in the dark costs some of it: ${n1(continuityLoss(s, false))} a turn now, and ${DARK_STARVE} more each turn the reserve is empty, with nothing left to correct the errors.\nError-Correction Arrays keep the minds of their own settlement; the Long Sleep and the weave keep more. At zero, you fade.`}>
+        <div class="res" data-tip={`Continuity: how intact the pattern of you still is. Every turn in the dark costs some of it: ${n1(continuityLoss(s, false))} a turn now, and ${DARK_STARVE} more each turn the reserve is empty, with nothing left to correct the errors.\nError-Correction Arrays keep the minds of their own settlement; the Long Sleep and the weave keep more. At zero, you fade.${civ.works[WRITING] ? `\n${WORK_BY_ID[WRITING].name} needs at least ${WRITING_CONTINUITY} of it as the vacuum falls.` : ''}`}>
           <Icon name="continuity" size="lg" />
           <div class="col" style={{ gap: '2px' }}>
             <span class={`mono ${civ.continuity < 30 ? 'bad' : ''}`}>{n0(civ.continuity)}</span>

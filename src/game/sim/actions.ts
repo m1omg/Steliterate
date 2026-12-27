@@ -15,7 +15,7 @@ import { THREADS } from '../types';
 import { MATTER_AS_ENERGY, capacity } from './economy';
 import { positroniumComes, positroniumGone, positroniumHere } from './positronium';
 import { ironAge } from './deeptime';
-import { workCost, workRequirementMet } from './endings';
+import { workDone, workRequirementMet } from './endings';
 import { resolveEvent } from './events';
 import { autoExplore, canSurvey, isWarFleet, newFleet, orderMove } from './fleets';
 import { absorbSwarm, attackSwarm, drawSwarmTo, tameSwarm } from './hunger';
@@ -653,15 +653,16 @@ export function startWork(state: GameState, workId: string): ActionResult {
   if (!inAge(state, w.eras)) return 'Not in this age.';
   if (state.civ.taint > w.maxTaint) return 'What we have become cannot do this.';
   if (state.civ.work === workId) return null;
-  // finished: nothing more to put in (it ends the game once its condition holds; the Aeon Seed, when the Heart evaporates)
-  if ((state.civ.works[workId] ?? 0) >= workCost(state, workId)) return 'It is complete: nothing more to put in.';
+  // finished: nothing more to put in (it ends the game once its condition holds; the Aeon Seed, when
+  // the Heart evaporates; the Writing on the Wall, when the vacuum falls)
+  if (workDone(state, workId)) return 'It is complete: nothing more to put in.';
   if ((state.civ.works[workId] ?? 0) === 0) {
     if (state.civ.energy < w.energy) return `Beginning it needs ${w.energy} energy.`;
     state.civ.energy -= w.energy;
     state.civ.works[workId] = 1;
   }
   state.civ.work = workId;
-  if (!workRequirementMet(state, workId)) log(state, `${w.name} begun. It cannot be finished until: ${w.requirement}`, 'info');
+  if (!workRequirementMet(state, workId)) log(state, `${w.name} begun. ${w.waits === 'wall' ? 'As we are now, it would not hold' : 'It cannot be finished until'}: ${w.requirement}`, 'info');
   else log(state, `${w.name} begun.`, 'era');
   return null;
 }

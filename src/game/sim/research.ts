@@ -4,7 +4,7 @@ import { queueEvent } from './events';
 import { capital, hasTech, log, protonFateKnown } from './util';
 import { hungerAct } from './judge';
 import { ageReached, fateOf } from '../fate';
-import { vacuumSetting } from '../vacuum';
+import { fallKnown, vacuumSetting } from '../vacuum';
 
 export function techCost(state: GameState, id: string): number {
   const def = TECH_BY_ID[id];
@@ -22,6 +22,7 @@ export function techCost(state: GameState, id: string): number {
 export function techVisible(state: GameState, def: TechDef): boolean {
   if (def.interregnumOnly && !state.settings.interregnum) return false;
   if (def.vacuumUnknown && vacuumSetting(state) !== 'unknown') return false;
+  if (def.needsFall && !fallKnown(state)) return false;
   if (def.needsStable || def.needsDecay || def.needsCurvature || def.needsUnstable) {
     if (!protonFateKnown(state)) return false;
     const fate = fateOf(state);

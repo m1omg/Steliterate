@@ -1,11 +1,11 @@
 import { Fragment } from 'preact';
 import { FIELDS, TECH_BY_ID, TECHS, techDesc, type TechDef } from '../../game/data/techs';
-import { WORKS } from '../../game/data/works';
+import { WORKS, WRITING_CONTINUITY, type WorkDef } from '../../game/data/works';
 import { ERAS } from '../../game/eras';
 import { setResearch, startWork } from '../../game/sim/actions';
-import { workCost, workRequirementMet } from '../../game/sim/endings';
+import { workCost, workDone, workRequirementMet } from '../../game/sim/endings';
 import { project } from '../../game/sim/projection';
-import { RESEARCH_DRAW, techAvailable, techCost, techVisible } from '../../game/sim/research';
+import { IDLE_STUDY, RESEARCH_DRAW, techAvailable, techCost, techVisible } from '../../game/sim/research';
 import { hasTech, protonFateKnown } from '../../game/sim/util';
 import type { GameState } from '../../game/types';
 import { n0, n1, pct } from '../fmt';
@@ -14,6 +14,7 @@ import { act, game, notify, rev } from '../store';
 import { sfx } from '../../audio/sfx';
 import { ModalFrame } from './Frame';
 import { ageReached, inAge } from '../../game/fate';
+import { fallKnown, vacuumKnown } from '../../game/vacuum';
 
 function techTip(s: GameState, t: TechDef): string {
   const req = t.requires.map((r) => TECH_BY_ID[r]?.name ?? r);
@@ -27,6 +28,13 @@ function techTip(s: GameState, t: TechDef): string {
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+/** A finished Work's button, and what it says: most end the game as soon as their condition holds; two wait (WorkDef.waits). */
+function finished(w: WorkDef): { label: string; tip: string } {
+  if (w.waits === 'heart') return { label: 'Complete: waits for the Heart', tip: 'Complete: nothing more to put in. The seed is written when the Heart evaporates, if the condition above still holds then.' };
+  if (w.waits === 'wall') return { label: 'Complete: waits for the wall', tip: `Complete: nothing more to put in. It ends this when the vacuum falls: a victory if Continuity is still at least ${WRITING_CONTINUITY} then and Taint at most ${w.maxTaint}, a defeat if not.` };
+  return { label: 'Complete', tip: 'Complete: nothing more to put in. It ends this as soon as the condition above holds.' };
 }
 
 export function ResearchModal({ s }: { s: GameState }) {
@@ -51,7 +59,7 @@ export function ResearchModal({ s }: { s: GameState }) {
   return (
     <ModalFrame
       title="Research"
-      eyebrow={`${n1(p.insight)} insight per turn${s.civ.work ? ' · half goes to the Great Work' : ''} · the labs draw ${n1(p.insight * RESEARCH_DRAW)} energy while working`}
+      eyebrow={`${n1(p.insight)} insight per turn${s.civ.work ? (cur ? ' · half goes to the Great Work' : ' · all of it goes to the Great Work') : ''} · the labs draw ${n1(p.insight * RESEARCH_DRAW)} energy while working`}
       icon="research"
     >
       <div class="research-top">
@@ -64,10 +72,25 @@ export function ResearchModal({ s }: { s: GameState }) {
             </div>
             <div class="bar neon" style={{ marginTop: '4px' }}><i style={{ width: pct(Math.min(1, curProg / curCost)) }} /></div>
             <div class="dim" style={{ fontSize: '13.5px', marginTop: '4px' }}>{cur.desc}</div>
+            {/* (27 Dec: until then only the prompt as a project finished could pause) */}
+            <button
+              class="btn small ghost"
+              style={{ marginTop: '6px' }}
+              data-tip={
+                s.civ.work
+                  ? 'Study nothing for now: all our insight goes into the Great Work, not half of it. What was put into this project stays.'
+                  : `Study nothing for now: saves about ${n1(p.insight * RESEARCH_DRAW)} energy a turn, but only ${Math.round(IDLE_STUDY * 100)}% of insight is kept for later. What was put into this project stays.`
+              }
+              onClick={() => act((g) => setResearch(g, null)) && sfx('click')}
+            >
+              Pause research
+            </button>
           </div>
         ) : (
-          <div class="grow warn">
-            Research is paused: the labs draw no power, and half of each turn’s insight is kept for later. Choose a project below to resume.
+          <div class={s.civ.work ? 'grow dim' : 'grow warn'}>
+            {s.civ.work
+              ? 'Nothing is being studied: all our insight goes into the Great Work. Choose a project below, and each gets half.'
+              : 'Research is paused: the labs draw no power, and half of each turn’s insight is kept for later. Choose a project below to resume.'}
             {s.civ.flags.insight_bank ? ` ${n0(s.civ.flags.insight_bank)} insight is waiting and goes into whatever you choose.` : ''}
           </div>
         )}
@@ -96,11 +119,13 @@ export function ResearchModal({ s }: { s: GameState }) {
                     const prog = s.civ.research[t.id] ?? 0;
                     // a project for another fate of matter: a question mark until the Proton
                     // Question is answered, and then gone (it does not exist in this universe).
-                    // The Vacuum Question where the vacuum was chosen is simply not there: no "???"
-                    if (!visible && (protonFateKnown(s) || (t.interregnumOnly && !s.settings.interregnum) || t.vacuumUnknown)) return null;
+                    // The Vacuum Question where the vacuum was chosen is simply not there: no "???".
+                    // What needs a vacuum that falls: a question mark until we know which we have
+                    const hidden = t.needsFall ? vacuumKnown(s) : protonFateKnown(s) || (t.interregnumOnly && !s.settings.interregnum) || t.vacuumUnknown;
+                    if (!visible && hidden) return null;
                     if (!visible)
                       return (
-                        <div key={t.id} class="tech locked" data-tip="Depends on whether protons decay. Research the Proton Question to find out.">
+                        <div key={t.id} class="tech locked" data-tip={t.needsFall ? 'Depends on which vacuum we have. Research the Vacuum Question to find out.' : 'Depends on whether protons decay. Research the Proton Question to find out.'}>
                           <div class="nm">???</div>
                         </div>
                       );
@@ -132,10 +157,11 @@ export function ResearchModal({ s }: { s: GameState }) {
       <div class="section">
         <h3>Great Works</h3>
         <p class="dim" style={{ fontSize: '13.5px', margin: '0 0 8px' }}>
-          The projects that can end this in something other than silence. Once begun, half of all insight goes into the active Work.
+          The projects that can end this in something other than silence. Once begun, half of all insight goes into the active Work, and all of it while nothing is being studied.
         </p>
         <div class="cards">
-          {WORKS.map((w) => {
+          {/* (the one that needs the vacuum to fall, only where we know it will: vacuum.ts) */}
+          {WORKS.filter((w) => w.waits !== 'wall' || fallKnown(s)).map((w) => {
             const known = hasTech(s, w.tech);
             const cost = workCost(s, w.id);
             const prog = s.civ.works[w.id] ?? 0;
@@ -143,12 +169,12 @@ export function ResearchModal({ s }: { s: GameState }) {
             const active = s.civ.work === w.id;
             const inEra = inAge(s, w.eras);
             const tainted = s.civ.taint > w.maxTaint;
-            // finished: nothing more goes in; it ends the game once its condition holds (the Aeon Seed when the Heart evaporates)
-            const complete = prog >= cost;
-            const doneTip =
-              w.id === 'aeon_seed'
-                ? 'Complete: nothing more to put in. The seed is written when the Heart evaporates, if the condition above still holds then.'
-                : 'Complete: nothing more to put in. It ends this as soon as the condition above holds.';
+            // finished: nothing more goes in
+            const complete = workDone(s, w.id);
+            const fin = finished(w);
+            // (at what goes into it now: half of all insight, or all of it while nothing is studied)
+            const rate = p.insight * (cur ? 0.5 : 1);
+            const left = active && !complete && rate > 0 ? Math.max(1, Math.ceil((cost - prog) / rate)) : 0;
             return (
               <div key={w.id} class={`card ${active ? 'enacted' : ''}`}>
                 <div class="eyebrow">{w.path} · ending: {w.ending}</div>
@@ -162,16 +188,16 @@ export function ResearchModal({ s }: { s: GameState }) {
                 {prog > 0 && (
                   <>
                     <div class="bar neon"><i style={{ width: pct(Math.min(1, prog / cost)) }} /></div>
-                    <div class="mono faint" style={{ fontSize: '12.5px' }}>{complete ? `complete · ${cost} / ${cost}` : `${n0(prog)} / ${cost}`}</div>
+                    <div class="mono faint" style={{ fontSize: '12.5px' }}>{complete ? `complete · ${cost} / ${cost}` : `${n0(prog)} / ${cost}${left ? ` · ${left} turn${left > 1 ? 's' : ''}` : ''}`}</div>
                   </>
                 )}
                 <button
                   class={`btn small ${active ? 'on' : ''}`}
                   disabled={!known || !inEra || tainted || active || complete}
-                  data-tip={complete ? doneTip : !known ? `Research ${TECH_BY_ID[w.tech]?.name} first.` : !inEra ? 'Not in this age.' : tainted ? 'What we have become cannot do this.' : prog > 0 ? 'Resume' : `Begin: ${w.energy} energy`}
+                  data-tip={complete ? fin.tip : !known ? `Research ${TECH_BY_ID[w.tech]?.name} first.` : !inEra ? 'Not in this age.' : tainted ? 'What we have become cannot do this.' : prog > 0 ? 'Resume' : `Begin: ${w.energy} energy`}
                   onClick={() => act((g) => startWork(g, w.id)) && sfx('good')}
                 >
-                  {complete ? (w.id === 'aeon_seed' ? 'Complete: waits for the Heart' : 'Complete') : active ? 'In progress' : prog > 0 ? 'Resume' : `Begin (${w.energy} energy)`}
+                  {complete ? fin.label : active ? 'In progress' : prog > 0 ? 'Resume' : `Begin (${w.energy} energy)`}
                 </button>
               </div>
             );

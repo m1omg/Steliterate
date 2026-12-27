@@ -17,6 +17,7 @@ import { pivotToSystem } from './Lists';
 import { Icon } from '../Icon';
 import { ModalFrame } from './Frame';
 import { fateOf } from '../../game/fate';
+import { isVacuumEnding, outcomeKind, vacuumOf } from '../../game/vacuum';
 import { useFocusOnOpen, useWholeScroll } from '../a11y';
 
 // Art plates live in art/<name>.webp. Until one exists the plate is a graded gradient. An event
@@ -345,28 +346,34 @@ export function OutcomeScreen({ s }: { s: GameState }) {
   const title = useRef<HTMLHeadingElement>(null);
   useFocusOnOpen(title, o?.ending);
   if (!o) return null;
+  // (a fallen vacuum is a defeat, also in a game finished while it still counted as Endurance: vacuum.ts)
+  const kind = outcomeKind(o);
   const work = WORKS.find((w) => w.ending === o.ending);
-  const epilogue = work?.epilogue ?? (o.kind === 'dark' ? DARK_ENDING.epilogue : o.kind === 'endurance' ? (VACUUM_EPILOGUE[o.ending] ?? ENDURANCE_ENDING.epilogue) : DEFEAT_TEXT[o.ending] ?? '');
+  const epilogue = work ? (work.epilogueFor?.[vacuumOf(s)] ?? work.epilogue) : (VACUUM_EPILOGUE[o.ending] ?? (kind === 'dark' ? DARK_ENDING.epilogue : kind === 'endurance' ? ENDURANCE_ENDING.epilogue : DEFEAT_TEXT[o.ending] ?? ''));
+  // the vacuum has fallen: no one remains, of us or of the others, whatever went through
+  const fell = isVacuumEnding(o.ending) || work?.waits === 'wall';
   const totals = threadTotals(s);
+  const people = totalPops(s);
   const fates = Object.values(s.survivors);
-  const head = o.kind === 'victory' ? 'An ending' : o.kind === 'dark' ? 'The dark ending' : o.kind === 'endurance' ? 'Endurance' : 'The end';
+  // (as the films' cards say it; until 27 Dec a victory was "An ending" and a defeat "The end")
+  const head = kind === 'victory' ? 'Victory' : kind === 'dark' ? 'The dark ending' : kind === 'endurance' ? 'Endurance' : 'Defeat';
   return (
     <div class="crossing" role="dialog" aria-modal="true" aria-label={o.ending}>
-      <div class="crossing-art" style={{ backgroundImage: `url(art/${o.kind === 'dark' ? 'hunger' : ageArt(s.era)}.webp)` }} />
+      <div class="crossing-art" style={{ backgroundImage: `url(art/${kind === 'dark' ? 'hunger' : ageArt(s.era)}.webp)` }} />
       <div class="crossing-body">
         <div class="from">{head} · turn {o.turn} · <span class="greek">η</span> {formatEta(o.eta, s.era)}</div>
-        <h1 ref={title} tabIndex={-1} class={o.kind === 'defeat' || o.kind === 'dark' ? 'bad' : ''}>
+        <h1 ref={title} tabIndex={-1} class={kind === 'defeat' || kind === 'dark' ? 'bad' : ''}>
           {o.ending}
         </h1>
         <p class="intro">{epilogue}</p>
         <div class="lines panel" style={{ padding: '12px 16px', width: '100%' }}>
           <div class="dim">
-            You endured {formatYears(s.years, s.eta)} and {s.turn} turns. {totalPops(s)} of you remain
-            {totalPops(s) > 0 ? `: ${THREADS.filter((t) => totals[t] > 0).map((t) => `${totals[t]} ${THREAD_DEFS[t].name}`).join(', ')}` : ''}.
+            You endured {formatYears(s.years, s.eta)} and {s.turn} turns. {fell ? `${people} of you were left as the vacuum fell` : `${people} of you remain`}
+            {people > 0 ? `: ${THREADS.filter((t) => totals[t] > 0).map((t) => `${totals[t]} ${THREAD_DEFS[t].name}`).join(', ')}` : ''}.
           </div>
           {fates.map((f) => (
             <div key={f.id} class={f.fate === 'saved' || f.fate === 'absorbed' ? 'good' : f.fate === 'seized' || f.fate === 'devoured' || f.fate === 'destroyed' ? 'bad' : 'dim'}>
-              {f.name}: {f.alive ? 'still out there' : f.fate === 'saved' ? 'saved' : f.fate === 'absorbed' ? 'lives on within you' : f.fate === 'seized' ? 'taken by force' : f.fate === 'devoured' ? 'devoured' : f.fate === 'transcended' ? 'went beyond' : f.fate === 'hungered' ? 'became the Hunger' : f.fate === 'destroyed' ? 'destroyed by you' : f.fate === 'conquered' ? 'conquered by another' : 'faded'}
+              {f.name}: {f.alive ? (fell ? 'there until the vacuum fell' : 'still out there') : f.fate === 'saved' ? 'saved' : f.fate === 'absorbed' ? 'lives on within you' : f.fate === 'seized' ? 'taken by force' : f.fate === 'devoured' ? 'devoured' : f.fate === 'transcended' ? 'went beyond' : f.fate === 'hungered' ? 'became the Hunger' : f.fate === 'destroyed' ? 'destroyed by you' : f.fate === 'conquered' ? 'conquered by another' : 'faded'}
             </div>
           ))}
         </div>

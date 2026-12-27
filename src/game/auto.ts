@@ -1,7 +1,7 @@
 import { EVENT_BY_ID, choiceHint, choiceOk, choiceShown } from './data/events';
 import { STRUCTURE_BY_ID, type EnergyMode } from './data/structures';
 import { TECHS } from './data/techs';
-import { WORK_BY_ID } from './data/works';
+import { WORK_BY_ID, WRITING, WRITING_CONTINUITY } from './data/works';
 import { ERA_BY_ID, logTurnLength, stepTime, turnsUntil } from './eras';
 import { clockCiv, effectivePace, livedShare, paceMatters, starClockTerms, turnStep, turnsUntilYears, upkeepShare } from './sim/flare';
 import { emberShare, haloDrawn, sourceLight, vitalityLoss } from './physics';
@@ -28,7 +28,7 @@ import {
   structureCheck,
 } from './sim/actions';
 import { capacity, reserveCapacity } from './sim/economy';
-import { workCost, workRequirementMet } from './sim/endings';
+import { workCost, workDone, workRequirementMet } from './sim/endings';
 import { DARK_STARVE, continuityLoss } from './sim/continuity';
 import { computeMods, strainFor } from './sim/mods';
 import { patternAnswer } from './sim/minds';
@@ -57,6 +57,7 @@ import { SEED_MIN, terraformSummary } from './sim/terraform';
 import { othersPlaying, planTies, tieKey } from './sim/ties';
 import { newStarNear } from './sim/ways';
 import { plight } from './sim/plight';
+import { fallKnown, vacuumOf } from './vacuum';
 
 // when the autoplayer spends accord, and how much it keeps for the next law (the dearest costs 30)
 const ACCORD_KEEP = 30;
@@ -483,6 +484,9 @@ export const WAY_WORK: Record<SurvivorWay, string | null> = {
 /** The autoplayer builds Szilard Engines only above this Continuity, and takes them down below the other (szilard.ts). */
 const SZILARD_FROM = 60;
 const SZILARD_UNTIL = 35;
+/** With the Writing on the Wall begun, higher: it needs WRITING_CONTINUITY as the vacuum falls, on a date no one knows. */
+const burnFrom = (state: GameState) => (state.civ.works[WRITING] ? WRITING_CONTINUITY + 30 : SZILARD_FROM);
+const burnUntil = (state: GameState) => (state.civ.works[WRITING] ? WRITING_CONTINUITY + 12 : SZILARD_UNTIL);
 
 const TECH_PRIORITY = [
   'energy_storage', 'magnetospherics', 'the_long_record', 'orbital_collectors', 'survey_optics', 'mind_substrate', 'fusion_drives', 'hardy_lineages',
@@ -494,8 +498,8 @@ const TECH_PRIORITY = [
   'great_decay_protocols', 'hawking_capture',
   'deep_storage', 'brown_dwarf_mining', 'accretion_modelling', 'burst_capture', 'horizon_storage', 'abyssal_thought', 'gravitic_semaphore', 'quickening',
   'garden_arks', 'aegis_lattices', 'command_language',
-  // black hole
-  'bastion_architecture', 'horizon_cognition', 'error_correction', 'vacuum_question', 'hawking_patience', 'horizon_writing', 'last_horizon_protocols',
+  // black hole (reading_the_wall is there only where the vacuum falls, and comes first there)
+  'reading_the_wall', 'bastion_architecture', 'horizon_cognition', 'error_correction', 'vacuum_question', 'hawking_patience', 'horizon_writing', 'last_horizon_protocols',
   'conformal_mathematics', 'archive_theory', 'total_confluence', 'ultimate_slowness', 'positronium_weaving',
   // dark
   'asymptotic_mind', 'horizon_siphon', 'szilard_engines', 'garden_of_embers',
@@ -503,6 +507,11 @@ const TECH_PRIORITY = [
 
 function pickResearch(state: GameState) {
   const civ = state.civ;
+  // (where the vacuum falls a Great Work races a date no one knows: research would take half its insight)
+  if (racing(state)) {
+    if (civ.researching) setResearch(state, null);
+    return;
+  }
   const cap = reserveCapacity(state, computeMods(state));
   const net = civ.flags.last_energy_net ?? 0;
   // in an energy crisis, stand the labs down; resume once the reserve recovers
@@ -528,7 +537,7 @@ function pickResearch(state: GameState) {
   // Szilard Engines only once one would be lit (planBuilds): much left to burn and the reserve gone
   // within six turns at its net. Until then the research would only halve a Great Work's insight
   // (turn.ts), as it did in nearly every Dark Era game that lit none (7 Nov)
-  const burnWanted = calendarEra(state) === 'dark' && civ.continuity > SZILARD_FROM && net < 0 && civ.energy < -net * 6;
+  const burnWanted = calendarEra(state) === 'dark' && civ.continuity > burnFrom(state) && net < 0 && civ.energy < -net * 6;
   const useless = (id: string) =>
     never(id) ||
     (id === 'horizon_writing' && !leptonic) ||
@@ -545,7 +554,7 @@ function pickResearch(state: GameState) {
     const guard = !mine && avail.has('orbital_defense') && (colonies(state).some((c) => swarmThreat(state, c.systemId)) || enemiesOf(state, civ.id).length > 0) ? 'orbital_defense' : undefined;
     const way = wayOf(state);
     const dark = hungerSteps(state);
-    const order = [...(dark ? HUNGER_FIRST : []), ...(way ? WAY_RESEARCH[way] : []), ...TECH_PRIORITY];
+    const order = [...(dark ? HUNGER_FIRST : []), ...(way ? WAY_RESEARCH[way] : []), ...(seedInTime(state) ? ['conformal_mathematics'] : []), ...TECH_PRIORITY];
     // (and the cheapest left, when the list is done, never one that can be of no use, nor the
     // weaving unless it would weave now: it is seldom of use, and idle insight is kept for what is)
     const next = guard ?? order.find((id) => avail.has(id) && !useless(id)) ?? [...avail].filter((id) => !never(id) && !((id === 'positronium_weaving' || id === 'szilard_engines') && useless(id)) && (dark || !TECHS.find((t) => t.id === id)?.taint) && (mine || !TECHS.find((t) => t.id === id)?.noAuto)).sort((a, b) => techCost(state, a) - techCost(state, b))[0];
@@ -612,7 +621,7 @@ const GONE_FOR_GOOD: EnergyMode[] = ['light', 'geo', 'spin', 'hawking', 'rekindl
 function planDismantle(state: GameState) {
   const civ = state.civ;
   // Szilard Engines taken down once too little is left to burn: Continuity is what we are (szilard.ts)
-  if (calendarEra(state) === 'dark' && civ.continuity < SZILARD_UNTIL) for (const c of colonies(state)) if (c.structures.szilard_engine) dismantle(state, c.id, 'szilard_engine');
+  if (calendarEra(state) === 'dark' && civ.continuity < burnUntil(state)) for (const c of colonies(state)) if (c.structures.szilard_engine) dismantle(state, c.id, 'szilard_engine');
   if (matterGone(state) || civ.matter >= 40) return;
   const pr = project(state);
   for (const c of colonies(state)) {
@@ -832,7 +841,7 @@ function planBuilds(state: GameState) {
     if (calendarEra(state) === 'degenerate' && state.eta > 30) plan.push('penrose_harvester', 'hawking_collector');
     if (calendarEra(state) === 'dark') plan.push('preservation_array', 'horizon_siphon');
     // memory burned for warmth (szilard.ts): only when the reserve is short and much is left to burn
-    if (calendarEra(state) === 'dark' && energyFirst && civ.continuity > SZILARD_FROM) plan.push('szilard_engine');
+    if (calendarEra(state) === 'dark' && energyFirst && civ.continuity > burnFrom(state)) plan.push('szilard_engine');
     // matter stable: the last flashes and the collapse, banked (deeptime.ts)
     if (calendarEra(state) === 'dark' && fate === 'stable' && !matterGone(state)) plan.push('burst_catcher');
     if (fate === 'curvature' && state.eta > 29 && state.eta < DEGENERATE_END.curvature) plan.push('curvature_collector');
@@ -1078,7 +1087,9 @@ function planThreads(state: GameState) {
   const civ = state.civ;
   const net = civ.flags.last_energy_net ?? 0;
   const dark = calendarEra(state) === 'dark';
-  const horizon = dark ? Math.max(COOL_BELOW, darkTurnsLeft(state)) : COOL_BELOW;
+  // (racing the vacuum, only to the end of the Great Work, as the minds that would be cooled do it,
+  // and a tenth of the rest of the age, for the sleep until the vacuum falls once the wall is written)
+  const horizon = dark ? Math.max(COOL_BELOW, racing(state) ? workTurnsLeft(state) + (civ.work === WRITING ? darkTurnsLeft(state) / 10 : 0) : darkTurnsLeft(state)) : COOL_BELOW;
   if (net < 0 && civ.energy < -net * horizon) {
     const cold = strainFor('coldminds', logL, mods);
     const saving = Math.max(0.01, THREAD_DEFS.echoes.energyUpkeep * echoes.upkeepMul * mods.upkeep.echoes - THREAD_DEFS.coldminds.energyUpkeep * cold.upkeepMul * mods.upkeep.coldminds);
@@ -1268,6 +1279,36 @@ function darkTurnsLeft(state: GameState, pace = clockCiv(state).pace): number {
   return 300;
 }
 
+/**
+ * Where the vacuum falls, a Great Work done first is the only way through the Dark Era (vacuum.ts):
+ * there is nothing else to last for. While we are at one, all our insight goes to it (pickResearch),
+ * turns are quick (planPace), no mind that does it is cooled (planThreads) and nobody sleeps
+ * (planDarkSleep). Our own play, and only once we know that ours will fall.
+ */
+const racing = (state: GameState) => state.civ.id === state.player && state.era === 'dark' && !!state.civ.work && fallKnown(state);
+
+/** Turns until the Great Work under way is done at our insight, with nothing else studied (300 at most). */
+function workTurnsLeft(state: GameState): number {
+  const id = state.civ.work;
+  if (!id) return 300;
+  const need = workCost(state, id) - (state.civ.works[id] ?? 0);
+  return Math.min(300, Math.ceil(need / Math.max(0.01, state.civ.flags.last_insight ?? 0)));
+}
+
+/**
+ * Where the vacuum falls, whether the Aeon Seed can still be done before the Heart evaporates: its
+ * mathematics, and then the Work, with half our insight. It wins before the Dark Era, so its
+ * research comes before the wall's while there is time for it, and after it when there is not.
+ */
+function seedInTime(state: GameState): boolean {
+  const civ = state.civ;
+  if (!fallKnown(state) || calendarEra(state) !== 'blackhole' || !workRequirementMet(state, 'aeon_seed')) return false;
+  const maths = hasTech(state, 'conformal_mathematics') ? 0 : techCost(state, 'conformal_mathematics') - (civ.research.conformal_mathematics ?? 0);
+  const work = workCost(state, 'aeon_seed') - (civ.works.aeon_seed ?? 0);
+  const turns = (maths + 2 * work) / Math.max(0.01, civ.flags.last_insight ?? 0);
+  return turns <= turnsUntil('blackhole', state.years, Math.pow(10, ERA_BY_ID.blackhole.endEta), state.settings.length, civ.pace);
+}
+
 function planPace(state: GameState) {
   const civ = state.civ;
   // (time is the player's: another civilization lives at our pace)
@@ -1282,6 +1323,22 @@ function planPace(state: GameState) {
   const cur = effectivePace(state);
   const open = (p: number) => p >= mods.paceMin && p <= mods.paceMax && paceMatters(state, p);
   const here = netAt(cur);
+  // racing the vacuum: a turn does as much of the Great Work at any pace. Metastable, quicker turns,
+  // twice as many before it falls, as long as the reserve lasts to the end of the Work; a landscape
+  // one falls long after any Work could be done, and then the Tide's, which cost less for the time
+  // they cover. With the Writing on the Wall finished, slower ones, which take half as much from
+  // Continuity on the way to the fall
+  if (racing(state)) {
+    const p = vacuumOf(state) === 'higgs' && open(1) && civ.energy + netAt(1) * workTurnsLeft(state) > 0 ? 1 : 0;
+    if (cur === p) return;
+    if (open(p)) {
+      setPace(state, p);
+      return;
+    }
+  } else if (workDone(state, WRITING) && open(-1)) {
+    if (cur !== -1) setPace(state, -1);
+    return;
+  }
   // what a turn at a pace nets for each turn of the Tide's time it covers: since 20 Oct a turn pays
   // and costs by the time it covers, so a slower turn's larger net is only its longer time (until
   // then a slower turn paid more than its time, and this took the slowest that paid)
@@ -1338,6 +1395,11 @@ const DARK_SLEEP_FOR = 20;
 function planDarkSleep(state: GameState) {
   const civ = state.civ;
   if (civ.id !== state.player || civ.dormant || state.era !== 'dark') return;
+  // (what is written waits for the vacuum to fall, and asleep a turn takes a third as much from us)
+  if (workDone(state, WRITING)) {
+    longSleep(state, DARK_SLEEP_FOR);
+    return;
+  }
   if (plannedFate(state) === 'stable' && !ironAge(state)) return;
   if (!hasTech(state, 'hibernation_protocols')) return;
   const pr = project(state);
@@ -1345,6 +1407,7 @@ function planDarkSleep(state: GameState) {
   if (!(drain > 0)) return;
   const lasts = civ.energy / drain;
   if (lasts >= darkTurnsLeft(state)) return;
+  if (racing(state)) return;
   // (a Great Work done while Continuity holds is worth staying awake for, even with the reserve
   // run dry for its last turns: then each turn costs it DARK_STARVE more; a turn's margin)
   if (civ.work) {
@@ -1389,15 +1452,29 @@ function planInterregnumSleep(state: GameState) {
 
 function planWorks(state: GameState) {
   const civ = state.civ;
-  if (civ.work) return;
+  // (where the vacuum falls, the Dark Era is a race: a Work that can no longer be done, the Aeon
+  // Seed with its Heart gone, is left for one that can, and the one nearest done comes first; but
+  // where the vacuum falls only long after, the Writing last: it must still wait for the fall whole)
+  const race = civ.id === state.player && state.era === 'dark' && fallKnown(state);
+  if (civ.work && !(race && civ.work === 'aeon_seed')) return;
   const way = wayOf(state);
   const own = way ? WAY_WORK[way] : null;
-  const order = way ? (own ? [own] : []) : ['aeon_seed', 'hibernal_cascade', 'archive_of_everything', 'confluence', 'garden_of_embers'];
+  const order = way ? (own ? [own] : []) : ['aeon_seed', 'hibernal_cascade', 'archive_of_everything', 'confluence', 'garden_of_embers', WRITING];
+  if (race) {
+    const last = vacuumOf(state) === 'landscape' ? WRITING : null;
+    const left = new Map(order.map((id) => [id, id === last ? Infinity : workCost(state, id) - (civ.works[id] ?? 0)]));
+    order.sort((a, b) => left.get(a)! - left.get(b)!);
+  }
   for (const id of order) {
     const w = WORK_BY_ID[id];
     if (!hasTech(state, w.tech) || !inAge(state, w.eras)) continue;
     if (!workRequirementMet(state, id)) continue;
-    if (!startWork(state, id)) return;
+    if (startWork(state, id)) continue;
+    if (racing(state)) {
+      setResearch(state, null);
+      planPace(state);
+    }
+    return;
   }
 }
 

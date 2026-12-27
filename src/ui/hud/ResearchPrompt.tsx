@@ -76,7 +76,7 @@ export function ResearchPrompt({ s }: { s: GameState }) {
         </button>
         <button
           class="btn small ghost"
-          data-tip={`With nothing chosen, the labs stand down: saves about ${n1(p.insight * RESEARCH_DRAW)} energy a turn, but only ${Math.round(IDLE_STUDY * 100)}% of insight is kept for later.`}
+          data-tip={s.civ.work ? 'With nothing chosen, all our insight goes into the Great Work, not half of it.' : `With nothing chosen, the labs stand down: saves about ${n1(p.insight * RESEARCH_DRAW)} energy a turn, but only ${Math.round(IDLE_STUDY * 100)}% of insight is kept for later.`}
           onClick={() => {
             sfx('click');
             researchPrompt.value = null;

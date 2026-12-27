@@ -1656,42 +1656,24 @@ const FADE = ending('end_fade', 'The Fade', 'defeat', (K) => {
   };
 });
 
-/** The endings, second cut, by id. */
 // ================================================================ The vacuum (7 Nov: vacuum.ts)
 
-// Two cuts, by the vacuum that fell (FilmArgs.vacuum): the Higgs field's true vacuum, whose bubble
-// grows at nearly the speed of light (Coleman & De Luccia 1980; Andreassen, Frost & Schwartz 2018),
-// or a landscape vacuum's final state, a sink nothing returns from (Linde 2007). A thought in
-// progress in the dark; the chart of what lay below us; the end coming; then nothing, the music
-// stopped mid-phrase (score.ts `silence`), and the epilogue's last words in the silence. Where the
-// film bends it: no one could have seen the bubble coming, and the film shows it all the same.
-const VACUUM = ending('end_vacuum', 'The Vacuum', 'endurance', (K, args) => {
+/**
+ * What the films of a falling vacuum share, in two cuts by the vacuum that fell (FilmArgs.vacuum):
+ * the Higgs field's true vacuum, whose bubble grows at nearly the speed of light (Coleman & De Luccia
+ * 1980; Andreassen, Frost & Schwartz 2018), or a landscape vacuum's final state, a sink nothing
+ * returns from (Linde 2007). A mind thinking in the dark, a thought every beat and a half until the
+ * end comes mid-thought (at `until`); and the chart of what lay below us, its line in `line`.
+ */
+function vacuumParts(K: Kit, final: boolean, line: string, until: number) {
   const { w, h, S, thin, sky, M, land } = K;
-  const final = args.vacuum === 'landscape';
-  const LX = w * 0.5;
-  const LY = h * (land ? 0.42 : 0.4);
-  const R = S * (land ? 0.17 : 0.2);
-  const FALL = 23.5;
-  // the thoughts, every beat and a half, until the end comes mid-thought
   const thoughts: number[] = [];
-  for (let b = 1.4; b < FALL; b += 1.5) thoughts.push(b);
+  for (let b = 1.4; b < until; b += 1.5) thoughts.push(b);
   const thinking = (c: Ctx, x: number, y: number, r: number, b: number, t: number, alpha: number) => {
     const last = thoughts.filter((q) => q <= b).pop() ?? -99;
     const pulse = Math.max(0, 1 - (b - last) / 0.6);
     lattice(c, x, y, r, t, S, { color: TEAL, node: '#dff6ff', alpha: alpha * (0.45 + 0.55 * pulse), incl: 0.3, seed: 1601, lines: 12 });
     if (pulse > 0) ink(c, ellipse(x, y, r * (1.05 + 0.5 * (1 - pulse)), 1602), 1, { width: thin, color: TEAL, seed: 1602, alpha: 0.5 * pulse * alpha });
-  };
-  const inProgress: Scene = {
-    from: 0,
-    to: 10,
-    assets: [sky],
-    draw(c, m) {
-      layer(c, sky.get(), w, h, M, 0, 0, 1.04 - 0.03 * m.p, 0.45);
-      thinking(c, LX, LY, R, m.b, m.t, ss(0.4, 2.4, m.b));
-    },
-    notes(m) {
-      return [note('va-thought', 'A THOUGHT IN PROGRESS', 0.5, (LY + R * 1.5) / h, ss(2, 3.5, m.b) * (1 - ss(8.5, 10, m.b)), { align: 'c', tone: 'ink' })];
-    },
   };
   // the chart: the Higgs field's potential (our vacuum a shallow well at 246 GeV, the true vacuum
   // past about 10¹⁰ GeV), or the landscape's wells, ours high among them and the sink at the bottom
@@ -1720,48 +1702,93 @@ const VACUUM = ending('end_vacuum', 'The Vacuum', 'endurance', (K, args) => {
   const curve = Array.from({ length: 161 }, (_, i) => [lerp(X0, X1, i / 160), toY(V(i / 160))] as const);
   const usU = final ? 0.24 : 0.4 / 17;
   const sinkU = final ? 0.86 : 0.97;
-  const chart: Scene = {
-    from: 9,
-    to: 18.5,
+  /** The chart, from a beat to a beat (laid out over nine and a half, quicker where it has fewer). */
+  const chart = (from: number, to: number): Scene => {
+    const at = (b: number) => 9 + ((b - from) * 9.5) / (to - from);
+    return {
+      from,
+      to,
+      assets: [sky],
+      draw(c, m) {
+        const b = at(m.b);
+        layer(c, sky.get(), w, h, M, 0, 0, 1.02, 0.35);
+        axes(c, X0, Y0, X1, Y1, ss(9.5, 11, b), S, 1610);
+        ink(c, curve, ss(10, 13, b), { width: Math.max(1.4, S * 0.0026), color: line, seed: 1611, alpha: 0.9 });
+        // where we are: a mind, sitting in its well
+        const ux = lerp(X0, X1, usU);
+        const uy = toY(V(usU)) - S * 0.012;
+        glow(c, ux, uy, S * 0.012, TEAL, 0.95 * ss(12, 13, b));
+        // the way down: through the barrier, dashed
+        const tun = ss(14, 17.5, b);
+        if (tun > 0) {
+          const sx = lerp(X0, X1, sinkU);
+          const sy = toY(V(sinkU));
+          const path = Array.from({ length: 40 }, (_, i) => {
+            const u = i / 39;
+            return [lerp(ux, sx, u), lerp(uy, sy, u) - Math.sin(Math.PI * u) * S * 0.04] as const;
+          }).filter((_, i) => i % 3 !== 2);
+          ink(c, path, tun, { width: thin, color: GSOFT, seed: 1612, alpha: 0.7 });
+          glow(c, sx, sy - S * 0.01, S * 0.014, '#ffffff', 0.5 * ss(16.5, 17.5, b));
+        }
+      },
+      notes(m) {
+        const b = at(m.b);
+        const on = (a: number) => ss(a, a + 1.2, b) * (1 - ss(17.5, 18.5, b));
+        const ux = lerp(X0, X1, usU);
+        const sx = lerp(X0, X1, sinkU);
+        return final
+          ? [
+              note('va-title', 'THE LANDSCAPE · ONE VACUUM AMONG A VAST NUMBER', 0.5, Y1 / h - 0.04, on(10.5), { align: 'c', tone: 'accent' }),
+              note('va-ours', 'OURS · DARK ENERGY AND ALL', ux / w, toY(V(usU)) / h - 0.06, on(12.5), { align: 'c', tone: 'ink' }),
+              note('va-sink', 'A SINK · NOTHING RETURNS', sx / w, toY(V(sinkU)) / h + 0.05, on(15.5), { align: 'c', tone: 'ink' }),
+              note('va-who', 'LINDE 2007', X1 / w, Y0 / h + 0.04, on(11), { align: 'r', tone: 'dim' }),
+            ]
+          : [
+              note('va-title', 'THE HIGGS FIELD · ITS ENERGY, BY ITS STRENGTH', 0.5, Y1 / h - 0.04, on(10.5), { align: 'c', tone: 'accent' }),
+              note('va-ours', 'OUR VACUUM · 246 GeV', ux / w + 0.01, toY(V(usU)) / h - 0.085, on(12.5), { tone: 'ink' }),
+              note('va-sink', 'THE TRUE VACUUM · PAST 10¹⁰ GeV', sx / w - 0.06, toY(V(sinkU)) / h - 0.012, on(15.5), { align: 'r', tone: 'ink' }),
+              note('va-who', 'ANDREASSEN, FROST & SCHWARTZ 2018', X1 / w, Y0 / h + 0.04, on(11), { align: 'r', tone: 'dim' }),
+            ];
+      },
+    };
+  };
+  return { thinking, chart };
+}
+
+/** The frame black. */
+const blackout = (K: Kit, from: number, to: number): Scene => ({
+  from,
+  to,
+  enter: 'cut',
+  draw(c) {
+    c.fillStyle = '#000000';
+    c.fillRect(0, 0, K.w, K.h);
+  },
+});
+
+// The vacuum's end, a defeat (27 Dec, the player: "vacuum bubble endings should be defeat"; until
+// then in the sea-green of endurance): a thought in progress in the dark; the chart; the end coming;
+// then nothing, the music stopped mid-phrase (score.ts `silence`), and the epilogue's last words in
+// the silence. Where the film bends it: no one could have seen the bubble coming, and the film shows
+// it all the same.
+const VACUUM = ending('end_vacuum', 'The Vacuum', 'defeat', (K, args) => {
+  const { w, h, S, sky, M, land } = K;
+  const final = args.vacuum === 'landscape';
+  const LX = w * 0.5;
+  const LY = h * (land ? 0.42 : 0.4);
+  const R = S * (land ? 0.17 : 0.2);
+  const FALL = 23.5;
+  const { thinking, chart } = vacuumParts(K, final, GREY, FALL);
+  const inProgress: Scene = {
+    from: 0,
+    to: 10,
     assets: [sky],
     draw(c, m) {
-      layer(c, sky.get(), w, h, M, 0, 0, 1.02, 0.35);
-      axes(c, X0, Y0, X1, Y1, ss(9.5, 11, m.b), S, 1610);
-      ink(c, curve, ss(10, 13, m.b), { width: Math.max(1.4, S * 0.0026), color: SEA, seed: 1611, alpha: 0.9 });
-      // where we are: a mind, sitting in its well
-      const ux = lerp(X0, X1, usU);
-      const uy = toY(V(usU)) - S * 0.012;
-      glow(c, ux, uy, S * 0.012, TEAL, 0.95 * ss(12, 13, m.b));
-      // the way down: through the barrier, dashed
-      const tun = ss(14, 17.5, m.b);
-      if (tun > 0) {
-        const sx = lerp(X0, X1, sinkU);
-        const sy = toY(V(sinkU));
-        const path = Array.from({ length: 40 }, (_, i) => {
-          const u = i / 39;
-          return [lerp(ux, sx, u), lerp(uy, sy, u) - Math.sin(Math.PI * u) * S * 0.04] as const;
-        }).filter((_, i) => i % 3 !== 2);
-        ink(c, path, tun, { width: thin, color: GSOFT, seed: 1612, alpha: 0.7 });
-        glow(c, sx, sy - S * 0.01, S * 0.014, '#ffffff', 0.5 * ss(16.5, 17.5, m.b));
-      }
+      layer(c, sky.get(), w, h, M, 0, 0, 1.04 - 0.03 * m.p, 0.45);
+      thinking(c, LX, LY, R, m.b, m.t, ss(0.4, 2.4, m.b));
     },
     notes(m) {
-      const on = (a: number) => ss(a, a + 1.2, m.b) * (1 - ss(17.5, 18.5, m.b));
-      const ux = lerp(X0, X1, usU);
-      const sx = lerp(X0, X1, sinkU);
-      return final
-        ? [
-            note('va-title', 'THE LANDSCAPE · ONE VACUUM AMONG A VAST NUMBER', 0.5, Y1 / h - 0.04, on(10.5), { align: 'c', tone: 'accent' }),
-            note('va-ours', 'OURS · DARK ENERGY AND ALL', ux / w, toY(V(usU)) / h - 0.06, on(12.5), { align: 'c', tone: 'ink' }),
-            note('va-sink', 'A SINK · NOTHING RETURNS', sx / w, toY(V(sinkU)) / h + 0.05, on(15.5), { align: 'c', tone: 'ink' }),
-            note('va-who', 'LINDE 2007', X1 / w, Y0 / h + 0.04, on(11), { align: 'r', tone: 'dim' }),
-          ]
-        : [
-            note('va-title', 'THE HIGGS FIELD · ITS ENERGY, BY ITS STRENGTH', 0.5, Y1 / h - 0.04, on(10.5), { align: 'c', tone: 'accent' }),
-            note('va-ours', 'OUR VACUUM · 246 GeV', ux / w + 0.01, toY(V(usU)) / h - 0.06, on(12.5), { tone: 'ink' }),
-            note('va-sink', 'THE TRUE VACUUM · PAST 10¹⁰ GeV', sx / w, toY(V(sinkU)) / h - 0.05, on(15.5), { align: 'r', tone: 'ink' }),
-            note('va-who', 'ANDREASSEN, FROST & SCHWARTZ 2018', X1 / w, Y0 / h + 0.04, on(11), { align: 'r', tone: 'dim' }),
-          ];
+      return [note('va-thought', 'A THOUGHT IN PROGRESS', 0.5, (LY + R * 1.5) / h, ss(2, 3.5, m.b) * (1 - ss(8.5, 10, m.b)), { align: 'c', tone: 'ink' })];
     },
   };
   // the end coming: the bubble's wall, at nearly the speed of light; or space itself giving way
@@ -1779,23 +1806,13 @@ const VACUUM = ending('end_vacuum', 'The Vacuum', 'endurance', (K, args) => {
         const bx = LX - BR - S * 1.2 + (S * 1.2 + R * 0.4) * Math.pow(u, 2.2);
         c.save();
         c.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < 4; i++) ink(c, circlePath(bx, LY, BR + i * S * 0.006, 220, 1620 + i, -0.3, 0.3), 1, { width: Math.max(1.5, S * (0.004 - i * 0.0008)), color: i ? SEA : '#ffffff', seed: 1620 + i, alpha: 0.85 - i * 0.18 });
-        glow(c, bx + BR, LY, S * 0.25, '#e8fff8', 0.2 + 0.3 * u);
+        for (let i = 0; i < 4; i++) ink(c, circlePath(bx, LY, BR + i * S * 0.006, 220, 1620 + i, -0.3, 0.3), 1, { width: Math.max(1.5, S * (0.004 - i * 0.0008)), color: i ? GSOFT : '#ffffff', seed: 1620 + i, alpha: 0.85 - i * 0.18 });
+        glow(c, bx + BR, LY, S * 0.25, '#eef2f8', 0.2 + 0.3 * u);
         c.restore();
       }
     },
     notes(m) {
       return [note('va-wall', final ? 'SPACE ITSELF GIVING WAY' : 'AT NEARLY THE SPEED OF LIGHT', 0.5, land ? 0.12 : 0.1, ss(18.5, 19.5, m.b) * (1 - ss(FALL - 0.2, FALL, m.b)), { align: 'c', tone: 'dim' })];
-    },
-  };
-  // nothing: the frame black, the music stopped, the last words in the silence
-  const nothing: Scene = {
-    from: FALL,
-    to: 31,
-    enter: 'cut',
-    draw(c) {
-      c.fillStyle = '#000000';
-      c.fillRect(0, 0, w, h);
     },
   };
   return {
@@ -1806,7 +1823,7 @@ const VACUUM = ending('end_vacuum', 'The Vacuum', 'endurance', (K, args) => {
           { from: 10, to: 17.6, text: 'Through a barrier nothing could climb, space found its way down to its last state, from which nothing comes back.' },
           { from: 18.6, to: 23.4, text: 'It came before the Recurrence, as such a fall always must.' },
           { from: 24.4, to: 27.4, text: 'Whatever was still thinking stopped mid-thought.' },
-          { from: 27.6, to: 30.6, text: 'You lasted as long as this universe could last.' },
+          { from: 27.6, to: 30.6, text: 'All that time was not enough.' },
         ]
       : [
           { from: 1, to: 8.6, text: 'Nothing announced it.' },
@@ -1814,15 +1831,436 @@ const VACUUM = ending('end_vacuum', 'The Vacuum', 'endurance', (K, args) => {
           { from: 14.6, to: 17.6, text: 'and it grew at nearly the speed of light,' },
           { from: 18.6, to: 23.4, text: 'so the first anyone could have known of it was its wall.' },
           { from: 24.4, to: 27.4, text: 'Every thought still running ended where it stood, mid-sentence.' },
-          { from: 27.6, to: 30.6, text: 'You lasted as long as this universe did.' },
+          { from: 27.6, to: 30.6, text: 'Whatever you meant to finish is not finished.' },
         ],
-    scenes: [inProgress, chart, coming, nothing],
+    // (nothing: the frame black, the music stopped, the last words in the silence)
+    scenes: [inProgress, chart(9, 18.5), coming, blackout(K, FALL, 31)],
     card(c, m) {
       layer(c, sky.get(), w, h, M, 0, 0, 1 + 0.04 * m.p, 0.25 * ss(0.3, 1, m.p));
     },
   };
 });
 
+// ================================================================ The Other Side (27 Dec)
+
+// The vacuum falls as in the film before this one, but through what we wrote: five broad strokes, one
+// for each Thread, in the same place in the frame from first to last. We write them across the dark,
+// fine detail and all; the wall's edge takes their broad shape (a wall is slowed where it meets the
+// most); the frame goes black and the music holds its breath; then the space inside opens. It is an
+// open space without end, its edge the wall, infinitely far as seen from within (Coleman & De Luccia
+// 1980), drawn as Poincaré drew such a space, in a disc, and the film drifts through it. Last, its
+// first light from within: even to the eye, and with its contrast raised, as ours is on our maps,
+// uneven where we were (a bent wall shows inside as broad, faint unevenness: Garriga 1996). The
+// Codex says what is bent: that anything could mark such a wall, and that what is behind a Higgs
+// wall opens again at all (a conjecture: Garriga, Vilenkin & Zhang 2013; the film says so too).
+
+/** What we wrote: where across the frame each Thread's stroke stands (0..1), how wide and how tall. */
+const WRITTEN = [
+  { at: 0.12, wide: 0.05, tall: 0.62 },
+  { at: 0.3, wide: 0.066, tall: 1 },
+  { at: 0.5, wide: 0.042, tall: 0.48 },
+  { at: 0.69, wide: 0.06, tall: 0.86 },
+  { at: 0.88, wide: 0.048, tall: 0.68 },
+].map((x, i) => ({ ...x, color: THREADS[i].color }));
+
+/** The writing's shape across the frame at v (0..1), its strokes `broad` times as wide: about 0..1. */
+const writtenAt = (v: number, broad = 1) => WRITTEN.reduce((n, s) => n + s.tall * Math.exp(-Math.pow((v - s.at) / (s.wide * broad), 2)), 0);
+
+/** The writing's colour across the frame: each stroke its Thread's, running into the next. */
+function writtenColour(v: number): string {
+  const by = WRITTEN.map((s) => ({ s, d: Math.exp(-Math.pow((v - s.at) / (s.wide * 1.9), 2)) + 1e-9 })).sort((a, b) => b.d - a.d);
+  return mixHex(by[0].s.color, by[1].s.color, by[1].d / (by[0].d + by[1].d));
+}
+
+/** Seven-sided tiles, three at each corner: the endless plane as Poincaré drew it, `rings` of them round the first, each as its corners and its sides' middles (x, y by turns, in a disc of radius 1). */
+function heptagons(rings: number): { x: number; y: number; pts: Float64Array }[] {
+  type C = [number, number];
+  // a corner's distance from the middle of a {7, 3} tile
+  const a = Math.tan(Math.PI / 2 - Math.PI / 3);
+  const b = Math.tan(Math.PI / 7);
+  const r0 = Math.sqrt((a - b) / (a + b));
+  /** The middle of the line between two points, in the disc's own geometry. */
+  const middle = ([ax, ay]: C, [bx, by]: C): C => {
+    // a moved to the disc's centre, the way to b halved, and moved back
+    const nx = bx - ax;
+    const ny = by - ay;
+    const dx = 1 - (ax * bx + ay * by);
+    const dy = -(ax * by - ay * bx);
+    const d = dx * dx + dy * dy;
+    const wx = (nx * dx + ny * dy) / d;
+    const wy = (ny * dx - nx * dy) / d;
+    const half = 1 / (1 + Math.sqrt(Math.max(0, 1 - wx * wx - wy * wy)));
+    return slide([wx * half, wy * half], [ax, ay]);
+  };
+  /** A point mirrored in the line through two others: an inversion in the circle that meets the disc's edge squarely, or, for a line through the disc's centre, a plain reflection. */
+  const mirror = ([x, y]: C, [ax, ay]: C, [bx, by]: C): C => {
+    const p = (1 + ax * ax + ay * ay) / 2;
+    const q = (1 + bx * bx + by * by) / 2;
+    const det = ax * by - ay * bx;
+    if (Math.abs(det) < 1e-9) {
+      const l = Math.hypot(bx - ax, by - ay);
+      const ux = (bx - ax) / l;
+      const uy = (by - ay) / l;
+      const along = 2 * (x * ux + y * uy);
+      return [along * ux - x, along * uy - y];
+    }
+    const cx = (p * by - q * ay) / det;
+    const cy = (ax * q - bx * p) / det;
+    const k = (cx * cx + cy * cy - 1) / ((x - cx) * (x - cx) + (y - cy) * (y - cy));
+    return [cx + k * (x - cx), cy + k * (y - cy)];
+  };
+  interface Tile {
+    at: C;
+    corners: C[];
+  }
+  const first: Tile = { at: [0, 0], corners: Array.from({ length: 7 }, (_, i) => [r0 * Math.cos((i / 7) * Math.PI * 2 - Math.PI / 2), r0 * Math.sin((i / 7) * Math.PI * 2 - Math.PI / 2)] as C) };
+  const key = ([x, y]: C) => `${Math.round(x * 5000)},${Math.round(y * 5000)}`;
+  const seenAt = new Set([key(first.at)]);
+  const all: Tile[] = [first];
+  let edge = [first];
+  for (let n = 0; n < rings; n++) {
+    const next: Tile[] = [];
+    for (const t of edge) {
+      for (let i = 0; i < 7; i++) {
+        const p = t.corners[i];
+        const q = t.corners[(i + 1) % 7];
+        const at = mirror(t.at, p, q);
+        if (seenAt.has(key(at))) continue;
+        seenAt.add(key(at));
+        next.push({ at, corners: t.corners.map((x) => mirror(x, p, q)) });
+      }
+    }
+    all.push(...next);
+    edge = next;
+  }
+  return all.map((t) => {
+    const pts = new Float64Array(28);
+    t.corners.forEach((p, i) => {
+      const m = middle(p, t.corners[(i + 1) % 7]);
+      pts.set([p[0], p[1], m[0], m[1]], i * 4);
+    });
+    return { x: t.at[0], y: t.at[1], pts };
+  });
+}
+
+/** A point of Poincaré's disc after a move that takes its centre to d: every distance in the space kept. */
+function slide([x, y]: [number, number], [dx, dy]: [number, number]): [number, number] {
+  const nx = x + dx;
+  const ny = y + dy;
+  const px = 1 + dx * x + dy * y;
+  const py = dx * y - dy * x;
+  const d = px * px + py * py;
+  return [(nx * px + ny * py) / d, (ny * px - nx * py) / d];
+}
+
+const OTHER_SIDE = ending('end_other_side', 'The Other Side', 'victory', (K, args) => {
+  const { w, h, S, k, sky, M, land } = K;
+  const final = args.vacuum === 'landscape';
+  // the writing's line across the dark and how tall its tallest stroke stands; and we, under it
+  const WX0 = w * 0.05;
+  const WX1 = w * 0.95;
+  const WY = h * (land ? 0.36 : 0.34);
+  const UP = S * (land ? 0.15 : 0.14);
+  const LX = w * 0.5;
+  const LY = h * (land ? 0.6 : 0.55);
+  const R = S * (land ? 0.1 : 0.13);
+  const BREATH = 18;
+  const AGAIN = 20;
+  const { thinking, chart } = vacuumParts(K, final, GOLD, BREATH);
+  // each stroke of the writing: its place, how tall, and when it is written (from us outward)
+  const n = Math.round((land ? 170 : 96) * (0.55 + 0.45 * k));
+  const strokes = Array.from({ length: n }, (_, i) => {
+    const v = (i + 0.5) / n;
+    // (fine detail in every one: it is not what the wall takes)
+    const tall = 0.035 + writtenAt(v) * (0.62 + 0.42 * hash(1700, i));
+    return { v, x: lerp(WX0, WX1, v), tall, down: tall * (0.22 + 0.3 * hash(1701, i)), color: writtenColour(v), at: 1.2 + 8.6 * Math.abs(v - 0.5) };
+  });
+  const writing = (c: Ctx, b: number, alpha: number) => {
+    c.save();
+    c.lineCap = 'round';
+    c.lineWidth = Math.max(1, S * 0.0021);
+    for (const s of strokes) {
+      const on = ss(s.at, s.at + 0.7, b);
+      if (on <= 0) continue;
+      c.globalAlpha = alpha * (0.5 + 0.5 * on);
+      c.strokeStyle = s.color;
+      c.beginPath();
+      c.moveTo(s.x, WY + s.down * UP * on);
+      c.lineTo(s.x, WY - s.tall * UP * on);
+      c.stroke();
+    }
+    c.restore();
+  };
+  const write: Scene = {
+    from: 0,
+    to: 8,
+    assets: [sky],
+    draw(c, m) {
+      layer(c, sky.get(), w, h, M, 0, 0, 1.04 - 0.02 * m.p, 0.4);
+      thinking(c, LX, LY, R, m.b, m.t, ss(0.2, 1.4, m.b));
+      writing(c, m.b, 0.9);
+      // the pen, going out from us both ways
+      const out = (m.b - 1.2) / 8.6;
+      const pen = ss(1.1, 1.5, m.b) * (1 - ss(5.2, 5.8, m.b));
+      if (pen > 0) for (const side of [-1, 1]) glow(c, lerp(WX0, WX1, 0.5 + side * Math.min(0.5, out)), WY, S * 0.03, '#ffffff', 0.55 * pen);
+    },
+    notes(m) {
+      return [
+        note('os-a', 'WHAT WE ARE · WRITTEN ACROSS THE DARK', 0.5, (WY - UP * 1.28) / h, ss(1.6, 2.6, m.b), { align: 'c', tone: 'accent' }),
+        note('os-b', 'IN BROAD STROKES · FINE DETAIL WOULD NOT GO THROUGH', 0.5, (WY + UP * 0.72) / h, ss(4.2, 5.2, m.b), { align: 'c', tone: 'dim' }),
+      ];
+    },
+  };
+  // the wall, a bubble's far bigger than the frame, coming down on what we wrote: slowed where it
+  // meets the most, its edge takes the broad shape of it, and carries that on over us
+  const E = 120;
+  const depth = (b: number) => {
+    const far = -0.3 * h;
+    const near = WY - UP * 1.05;
+    const come = 1 - Math.pow(1 - Math.min(1, Math.max(0, (b - 12.9) / 2.2)), 3);
+    return lerp(far, near, come) + UP * 1.9 * ss(14.2, 16.8, b) + 1.6 * h * Math.pow(Math.max(0, (b - 16.1) / 1.75), 2.4);
+  };
+  const edgeAt = (b: number, lift = 0): Pt[] =>
+    Array.from({ length: E + 1 }, (_, i) => {
+      const x = lerp(-0.02 * w, 1.02 * w, i / E);
+      const y = depth(b) - ((x - LX) * (x - LX)) / (12 * S);
+      // (held back from where it touches a stroke's top, and by how tall the stroke is once through it)
+      const tall = writtenAt((x - WX0) / (WX1 - WX0), 1.18);
+      const into = ss(0, 1, (y - (WY - UP * tall)) / (UP * 1.7));
+      return [x, y - UP * 1.02 * tall * into - lift] as const;
+    });
+  const wall: Scene = {
+    from: 12.5,
+    to: BREATH,
+    assets: [sky],
+    draw(c, m) {
+      const u = ss(12.6, BREATH, m.b);
+      layer(c, sky.get(), w, h, M, 0, 0, 1.02 + (final ? 0.2 * u * u : 0), 0.4 * (final ? 1 - 0.7 * u : 1));
+      thinking(c, LX, LY, R * (final ? 1 + 0.4 * u * u : 1), m.b, m.t, 1);
+      writing(c, 99, 0.9);
+      const edge = edgeAt(m.b);
+      // behind it, nothing yet
+      c.save();
+      c.fillStyle = '#000000';
+      c.beginPath();
+      c.moveTo(edge[0][0], -h);
+      for (const [x, y] of edge) c.lineTo(x, y);
+      c.lineTo(edge[E][0], -h);
+      c.closePath();
+      c.fill();
+      // its light (a landscape's edge is only a line: space giving way), turning to our colours where it takes the mark
+      const taken = ss(14.9, 16.3, m.b);
+      c.globalCompositeOperation = 'lighter';
+      c.lineJoin = 'round';
+      const shine = final ? 0.35 : 1;
+      for (const [wide, a] of [
+        [0.07, 0.05],
+        [0.034, 0.09],
+        [0.014, 0.16],
+      ]) {
+        c.strokeStyle = rgba(mixHex('#eaf4ff', GOLD, taken * 0.7), a * shine);
+        c.lineWidth = S * wide;
+        c.beginPath();
+        edge.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.stroke();
+      }
+      for (const s of WRITTEN) {
+        const x = lerp(WX0, WX1, s.at);
+        const y = edge[Math.round(((x / w + 0.02) / 1.04) * E)][1];
+        glow(c, x, y, S * 0.1 * (0.6 + 0.4 * s.tall), s.color, 0.5 * taken * (final ? 0.7 : 1));
+      }
+      c.restore();
+      for (let i = 0; i < (final ? 1 : 3); i++) ink(c, edgeAt(m.b, i * S * 0.007), 1, { width: Math.max(1.4, S * (0.0036 - i * 0.0009)), color: i ? GOLD : mixHex('#ffffff', GOLD_SOFT, taken), seed: 1720 + i, alpha: (final ? 0.75 : 0.95) - i * 0.3 });
+    },
+    notes(m) {
+      const on = ss(13, 13.8, m.b) * (1 - ss(17.2, 17.8, m.b));
+      return [
+        note('os-c', final ? 'SPACE ITSELF GIVING WAY' : 'THE WALL · AT NEARLY THE SPEED OF LIGHT', 0.5, land ? 0.12 : 0.1, on, { align: 'c', tone: 'dim' }),
+        note('os-d', 'IT TAKES THE MARK', 0.5, (land ? 0.12 : 0.1) + (S * 0.03) / h, ss(15.4, 16, m.b) * (1 - ss(17.2, 17.8, m.b)), { align: 'c', tone: 'accent' }),
+      ];
+    },
+  };
+  // the space inside, opening from a point: endless, its edge the wall we marked, infinitely far
+  const DX = w * 0.5;
+  const DY = h * (land ? 0.43 : 0.41);
+  const DR = S * (land ? 0.315 : 0.39);
+  const tiles = heptagons(k < 0.6 ? 3 : 4).map((t) => {
+    // the writing's line bent round the edge, from the top, and its light coming in from there
+    const v = (((Math.atan2(t.y, t.x) + Math.PI / 2) / (Math.PI * 2)) % 1 + 1) % 1;
+    const r = Math.hypot(t.x, t.y);
+    return { ...t, r, lit: Math.min(1, writtenAt(v, 1.35)) * (0.25 + 0.75 * r * r), color: writtenColour(v) };
+  });
+  const inside: Scene = {
+    from: AGAIN,
+    to: 26.6,
+    enter: 'cut',
+    assets: [sky],
+    draw(c, m) {
+      const u = Math.max(0, m.b - AGAIN);
+      const open = 1 - Math.pow(1 - Math.min(1, u / 2.6), 3);
+      const r = DR * open;
+      // its light, white and then gold and amber as it cools and dims
+      const age = ss(0.4, 5.6, u);
+      const heat = age < 0.5 ? mixHex('#fff6e2', GOLD, age * 2) : mixHex(GOLD, '#b9793c', age * 2 - 1);
+      const dim = 1 - 0.45 * age;
+      glow(c, DX, DY, S * (0.05 + 0.5 * open), heat, 0.75 * (1 - ss(0.2, 3, u)) + 0.1);
+      if (r < 1) return;
+      // the film drifting through it: new tiles come in from the edge for ever
+      const far = Math.tanh(0.55 * ease(Math.min(1, u / 7)) + 0.02 * u);
+      const d: [number, number] = [far * Math.cos(-0.5), far * Math.sin(-0.5)];
+      c.save();
+      const lines = new Path2D();
+      for (const t of tiles) {
+        const on = ss(0.3 + t.r * 1.3, 1.5 + t.r * 1.3, u);
+        if (on <= 0) continue;
+        const p = new Path2D();
+        let [px, py] = slide([t.pts[0], t.pts[1]], d);
+        p.moveTo(DX + px * r, DY + py * r);
+        for (let i = 0; i < 7; i++) {
+          const [mx, my] = slide([t.pts[i * 4 + 2], t.pts[i * 4 + 3]], d);
+          const j = ((i + 1) % 7) * 4;
+          const [qx, qy] = slide([t.pts[j], t.pts[j + 1]], d);
+          // (a side is an arc through its middle: near enough the curve with this control point)
+          p.quadraticCurveTo(DX + (2 * mx - (px + qx) / 2) * r, DY + (2 * my - (py + qy) / 2) * r, DX + qx * r, DY + qy * r);
+          px = qx;
+          py = qy;
+        }
+        c.globalAlpha = on * dim * (0.1 + 0.62 * t.lit);
+        c.fillStyle = mixHex(heat, t.color, 0.45 * t.lit);
+        c.fill(p);
+        lines.addPath(p);
+      }
+      c.globalAlpha = 0.34 * ss(0.8, 2.4, u);
+      c.strokeStyle = GOLD_SOFT;
+      c.lineWidth = Math.max(0.8, S * 0.0011);
+      c.stroke(lines);
+      c.restore();
+      // the edge, and the marks it carries, slid as the film moves
+      ink(c, circlePath(DX, DY, r, 160, 1740), ss(0.6, 2.6, u), { width: Math.max(1, S * 0.0022), color: GOLD, seed: 1740, alpha: 0.85 });
+      for (const s of WRITTEN) {
+        const a = s.at * Math.PI * 2 - Math.PI / 2;
+        const [x, y] = slide([Math.cos(a), Math.sin(a)], d);
+        glow(c, DX + x * r, DY + y * r, S * 0.11 * (0.6 + 0.4 * s.tall), s.color, 0.55 * ss(1.4, 3, u) * dim);
+      }
+    },
+    notes(m) {
+      const on = (a: number) => ss(a, a + 0.8, m.b);
+      const beside = (i: number): [number, number] => (land ? [(DX + DR * 1.16) / w, (DY + DR * 0.42 + i * S * 0.03) / h] : [0.5, (DY + DR + S * 0.045 + i * S * 0.03) / h]);
+      const align = land ? 'l' : 'c';
+      return [
+        note('os-e', final ? 'INSIDE · FLAT AND QUIET, AND WITHOUT END' : 'INSIDE · IF IT OPENS AGAIN, A SPACE WITHOUT END', 0.5, (DY - DR) / h - (S * 0.045) / h, on(21.4), { align: 'c', tone: 'accent' }),
+        note('os-f', 'ITS EDGE IS THE WALL ·', ...beside(0), on(22.4), { align, tone: 'ink' }),
+        note('os-f2', 'FROM WITHIN, INFINITELY FAR', ...beside(1), on(22.4), { align, tone: 'ink' }),
+        note('os-g', final ? 'COLEMAN & DE LUCCIA 1980' : 'A CONJECTURE ·', ...beside(2.4), on(23.2), { align, tone: 'dim' }),
+        note('os-g2', final ? 'DRAWN AS POINCARÉ WOULD' : 'GARRIGA, VILENKIN & ZHANG 2013', ...beside(3.4), on(23.2), { align, tone: 'dim' }),
+      ];
+    },
+  };
+  // its first light, seen from within, with its contrast raised: brighter where our strokes stood
+  const dawn = new Lazy(function* () {
+    const W = Math.round(Math.min(720, w * 0.5) * (0.5 + 0.5 * k));
+    const H = Math.max(8, Math.round((W * h) / w));
+    const cv = canvas(W, H);
+    const g = cv.getContext('2d')!;
+    const img = g.createImageData(W, H);
+    const pn = new Perlin(1750);
+    const lobes = WRITTEN.map((s) => {
+      const p = (i: number) => parseInt(s.color.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+      return { x: lerp(WX0, WX1, s.at) / w, y: (WY - UP * s.tall * 0.42) / h, sx: s.wide * 1.45, sy: (UP * (0.5 + 0.75 * s.tall)) / h, tall: s.tall, rgb: [p(0), p(1), p(2)] };
+    });
+    for (let j = 0; j < H; j++) {
+      const y = (j + 0.5) / H;
+      for (let i = 0; i < W; i++) {
+        const x = (i + 0.5) / W;
+        const px = (x * w) / S;
+        const py = (y * h) / S;
+        const mottle = pn.fbm(px * 3.2, py * 3.2, 0.4, 4) * 0.55 + pn.fbm(px * 13, py * 13, 3.1, 3) * 0.22;
+        // a little out of true, as light through the first haze of a world would be (as far on a tall
+        // frame as on a wide one, by its shorter side)
+        const wx = x + 0.04 * pn.fbm(px * 2.6 + 5, py * 2.6, 1.3, 4);
+        const wy = y + ((0.09 * S) / h) * pn.fbm(px * 2.6, py * 2.6 + 9, 2.2, 4);
+        let sum = 0;
+        let r = 0;
+        let gr = 0;
+        let bl = 0;
+        for (const L of lobes) {
+          const a = (0.55 + 0.45 * L.tall) * Math.exp(-Math.pow((wx - L.x) / L.sx, 2) - Math.pow((wy - L.y) / L.sy, 2));
+          sum += a;
+          r += a * L.rgb[0];
+          gr += a * L.rgb[1];
+          bl += a * L.rgb[2];
+        }
+        const v = Math.min(1, Math.max(0, 0.16 + 0.8 * sum + 0.3 * mottle));
+        const tint = 0.34 * Math.min(1, sum);
+        const p = (j * W + i) * 4;
+        img.data[p] = 255 * lerp(lerp(0.2, 1, Math.pow(v, 0.95)), sum ? r / sum : 0, tint);
+        img.data[p + 1] = 255 * lerp(lerp(0.1, 0.84, Math.pow(v, 1.25)), sum ? gr / sum : 0, tint);
+        img.data[p + 2] = 255 * lerp(lerp(0.05, 0.56, Math.pow(v, 1.9)), sum ? bl / sum : 0, tint);
+        img.data[p + 3] = 255;
+      }
+      if (j % 12 === 11) yield;
+    }
+    g.putImageData(img, 0, 0);
+    return cv;
+  });
+  const EVEN = '#8a5a30';
+  const crest = Array.from({ length: 141 }, (_, i) => [lerp(WX0, WX1, i / 140), WY - UP * writtenAt(i / 140, 1.18)] as const);
+  /** The new sky: its even light, and over it the unevenness, as far as its contrast is raised. */
+  const newSky = (c: Ctx, contrast: number, z: number, alpha: number) => {
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = EVEN;
+    c.fillRect(0, 0, w, h);
+    c.globalAlpha = alpha * contrast;
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(dawn.get(), (w * (1 - z)) / 2, WY * (1 - z), w * z, h * z);
+    c.restore();
+  };
+  const firstLight: Scene = {
+    from: 25.5,
+    to: 31.5,
+    fade: 1.4,
+    assets: [dawn],
+    draw(c, m) {
+      newSky(c, ss(26.8, 29, m.b), 1, 0.8);
+      // the same line the wall's edge took
+      ink(c, crest, ss(28.4, 30, m.b), { width: Math.max(1.2, S * 0.0024), color: '#fff3da', seed: 1760, alpha: 0.75 });
+    },
+    notes(m) {
+      // (above and below the light, where they can be read)
+      const y = (WY - UP * (land ? 1.9 : 2.4)) / h;
+      return [
+        note('os-h', 'ITS FIRST LIGHT, FROM WITHIN · EVEN, TO THE EYE', 0.5, y, ss(26, 26.6, m.b) * (1 - ss(27.4, 27.9, m.b)), { align: 'c', tone: 'ink' }),
+        note('os-i', 'ITS CONTRAST RAISED, AS IN OUR MAPS OF OUR OWN', 0.5, y, ss(27.9, 28.5, m.b), { align: 'c', tone: 'ink' }),
+        note('os-j', 'UNEVEN WHERE WE WERE · GARRIGA 1996', 0.5, (WY + UP * (land ? 1.35 : 1.85)) / h, ss(29, 29.6, m.b), { align: 'c', tone: 'ink' }),
+      ];
+    },
+  };
+  return {
+    narration: final
+      ? [
+          { from: 0.8, to: 6.4, text: 'What you had written was there: not your names and not your memories, only the broad shape of you.' },
+          { from: 7.4, to: 12.4, text: 'Space found its way down at last,' },
+          { from: 13, to: 17.6, text: 'and it was pressed into the edge of the last state as it opened.' },
+          { from: 20.6, to: 25, text: 'Inside it is flat and quiet, and it does not end.' },
+          { from: 25.6, to: 30.6, text: 'Its first light was a little uneven, in the shape of everyone you were.' },
+        ]
+      : [
+          { from: 0.8, to: 6.4, text: 'You had written yourselves across the dark, as broadly as you knew how.' },
+          { from: 7.4, to: 12.4, text: 'Not your names, only the shape of you, all of you at once.' },
+          { from: 13, to: 17.6, text: 'The wall came without warning, as it had to, and it took the mark.' },
+          { from: 20.6, to: 25, text: 'Perhaps what is behind it simply closed. If such an ending can open again,' },
+          { from: 25.6, to: 30.6, text: 'its first light is a little uneven, in the shape of everyone you were.' },
+        ],
+    scenes: [write, chart(6.5, 13), wall, blackout(K, BREATH, AGAIN), inside, firstLight],
+    card(c, m) {
+      newSky(c, 1, 1 + 0.05 * m.p, 0.3 * (1 - 0.4 * m.p));
+    },
+  };
+});
+
+/** The endings, second cut, by id. */
 export const ENDINGS2: Record<EndingId, FilmDef> = {
   end_long_thought: LONG_THOUGHT,
   end_one_voice: ONE_VOICE,
@@ -1835,4 +2273,5 @@ export const ENDINGS2: Record<EndingId, FilmDef> = {
   end_will_fails: WILL_FAILS,
   end_fade: FADE,
   end_vacuum: VACUUM,
+  end_other_side: OTHER_SIDE,
 };

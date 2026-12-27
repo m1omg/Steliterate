@@ -286,10 +286,12 @@ export interface Score {
   /** how loud each scene is (0..1; default 0.7) */
   dyn?: number[];
   /**
-   * the music stops dead here, mid-phrase, and is silent until the title (the vacuum's ending, 7 Nov):
-   * nothing struck in between, and whatever sounds is cut off (cue.ts shuts the bus at its beat)
+   * the music stops dead here, mid-phrase, and is silent until the title (the vacuum's ending, 7 Nov),
+   * or until `silenceTo` (The Other Side, 27 Dec: it holds its breath, and goes on): nothing struck in
+   * between, and whatever sounds is cut off (cue.ts shuts the bus at its beat)
    */
   silence?: number;
+  silenceTo?: number;
   /** the Supernova's and the Last Horizon's own sounds */
   chirp?: [number, number, number, number];
   thumps?: number[];
@@ -490,11 +492,12 @@ export function compose(s: Score): ScoreEvent[] {
     add({ b: end, v: 'stab', hz: tc.map((x) => hzOf(T, x + 12)), len: 1, amp: 0.8, cut: true });
     add({ b: end, v: 'crash', hz: [0], len: 2, amp: 0.8 });
   } else add({ b: end, v: 'bell', hz: [hzOf(T, tc[0] + 12)], len: 3, amp: 0.8, cut: true });
-  // a score that stops dead: nothing struck from its silence to the title, and what sounds then cut off
+  // a score that stops dead: nothing struck from its silence to the title (or to where it goes on), and what sounds then cut off
   if (s.silence !== undefined) {
     const from = s.silence;
+    const to = s.silenceTo ?? end;
     return ev
-      .filter((e) => !(e.b >= from - 1e-9 && e.b < end - 1e-9))
+      .filter((e) => !(e.b >= from - 1e-9 && e.b < to - 1e-9))
       .map((e) => (e.b < from && e.b + e.len > from ? { ...e, len: from - e.b } : e))
       .sort((a, b) => a.b - b.b);
   }
@@ -513,6 +516,7 @@ const NOTE = {
   E3: 164.81,
   F3: 174.61,
   Fs3: 185,
+  Ab3: 207.65,
   G3: 196,
   A3: 220,
   Bb2: 116.54,
@@ -945,6 +949,41 @@ export const SCORES: Record<FilmId, Score> = {
     silence: 23.5,
     dyn: [0.55, 0.6, 0.7],
   },
+  // The Other Side (27 Dec): A♭ Lydian, five notes, one for each Thread, set down on the flute over
+  // the harp's strokes as we write; lower under the chart; a step up on the horn as the wall comes,
+  // a breath of noise rising under it; and on the melody's last note, at beat 18, everything holds
+  // its breath. At 20, with the new space's light, it goes on: the chord comes home across the
+  // silence, and the same five notes are whole again in the choir's voice, then once more over the
+  // first light, to an added ninth under the title
+  end_other_side: {
+    ...END,
+    tonic: NOTE.Ab3,
+    mode: 'lydian',
+    cuts: [0, 6.5, 12.5, 20, 25.5],
+    chords: [0, 5, 1, 0, 4],
+    title: { degree: 0, colour: 'add9' },
+    motif: [[0, 0, 1], [1, 4, 1], [2, 3, 0.5], [2.5, 5, 1], [3.5, 4, 1.5]],
+    melody: [
+      { at: 1 },
+      { at: 7.5, shift: -2, amp: 0.8 },
+      { at: 13.25, shift: 1, voice: 'horn', amp: 0.9 },
+      { at: 20.5, voice: 'voice' },
+      { at: 26, shift: 4, octave: -1, amp: 0.95 },
+      { at: 31.25, drop: 3, voice: 'lead', amp: 0.6 },
+    ],
+    lead: 'flute',
+    pads: [[0, 'glass'], [6.5, 'pad'], [20, 'choir']],
+    arps: [
+      { from: 0, to: 18, step: 0.5, pattern: [0, 2, 1, 3], voice: 'harp', octave: 1, amp: 0.4 },
+      { from: 20, to: 31, step: 0.5, pattern: [0, 1, 2, 3, 4, 3, 2, 1], voice: 'harp', octave: 1, amp: 0.45 },
+    ],
+    pulse: [{ v: 'tom', from: 13.5, to: 18, every: 0.5, groups: [3, 3, 2], amp: 0.35 }],
+    bass: true,
+    boom: { at: 18, swell: 3 },
+    silence: 18,
+    silenceTo: 20,
+    dyn: [0.55, 0.55, 0.7, 0.65, 0.75],
+  },
   end_will_fails: {
     ...END,
     tonic: NOTE.E3,
@@ -974,6 +1013,26 @@ export const FATE_SCORES: Record<string, Score> = {
     chords: [0, 5, 6],
     pads: [[0, 'dark'], [9, 'glass']],
     melody: [{ at: 1, amp: 0.85 }, { at: 10, shift: -1, amp: 0.75 }, { at: 19.5, voice: 'voice', amp: 0.75 }],
+  },
+  // (The Other Side's landscape cut: the same frame and the same breath held, F Dorian, quieter, and
+  // home to the major under the title)
+  'end_other_side:landscape': {
+    ...SCORES.end_other_side,
+    tonic: NOTE.F3,
+    mode: 'dorian',
+    chords: [0, 2, 6, 3, 6],
+    title: { degree: 0, colour: 'major' },
+    pads: [[0, 'glass'], [6.5, 'dark'], [20, 'glass'], [25.5, 'choir']],
+    melody: [
+      { at: 1, amp: 0.9 },
+      { at: 7.5, shift: 2, octave: -1, amp: 0.75 },
+      { at: 13.25, shift: -1, voice: 'horn', amp: 0.8 },
+      { at: 20.5, shift: 3, voice: 'voice', amp: 0.85 },
+      { at: 26, shift: -1, amp: 0.9 },
+      { at: 31.25, drop: 3, voice: 'lead', amp: 0.55 },
+    ],
+    pulse: [],
+    dyn: [0.5, 0.5, 0.6, 0.55, 0.65],
   },
   'last_horizon:stable': {
     ...SCORES.last_horizon,

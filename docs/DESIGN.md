@@ -267,18 +267,25 @@ tunnels into black holes that evaporate within the turn. Burst Catchers bank the
 Passage opens there once the fate is known.
 
 **The vacuum, a hidden fate** (7 Nov; `src/game/vacuum.ts`). A second hidden fate beside matter's,
-chosen at a new game or left unknown ("What of the vacuum?"; Stable by default, the game as it was):
-the Higgs field's metastable vacuum falls early in the Dark Era (its bubble inside our horizon most
-likely near 10^613 years, after Andreassen, Frost & Schwartz's 10^161), a landscape vacuum falls to
-its final state late in it (between 10^(10^34) and the Recurrence, always before it: Linde 2007).
-Physics allows no defence, so the age becomes a race to finish a Work; the Vacuum Question tells an
-unknown vacuum, and a forecast gives the chance each turn, never the date. Its two endings count as
-Endurance. **Late in the Dark Era** the horizon's warmth makes things out of nothing, the smaller
-the sooner (`sim/fluctuations.ts`): echoes of our own past, words only, foreshadowing the
-Recurrence; minds out of nothing from 10^(10^50) years, held as Echoes by our arrays (The
-Unbidden); and once, near 10^(10^99), a cloud that collapses and lights, with its own film.
-**Szilard Engines** (`sim/szilard.ts`) burn memory for warmth: Continuity for energy, and the
-Threads argue over what to forget.
+chosen at a new game or left unknown ("What of the vacuum?"; Stable by default, the game as it
+was): the Higgs field's metastable vacuum falls early in the Dark Era (its bubble inside our
+horizon most likely near 10^613 years, after Andreassen, Frost & Schwartz's 10^161), a landscape
+vacuum falls to its final state late in it (between 10^(10^34) and the Recurrence, always before
+it: Linde 2007). Physics allows no defence, so the age becomes a race to finish a Work; the Vacuum
+Question tells an unknown vacuum, and a forecast gives the chance each turn, never the date. Its
+two endings are defeats (since 27 Dec, the player's word; they counted as Endurance until then).
+**What the wall can carry** (27 Dec, the player's idea): only where the vacuum is known to fall,
+*Reading the Wall* (Black Hole Age) opens *The Writing on the Wall* (Dark Era), a Great Work that
+waits for the fall when it is finished: with Continuity at least 50 then, the broad shape of us
+goes through into the new vacuum, the victory The Other Side. Metastable it is a race, Landscape a
+long wait to stay whole for. The physics is a dent in a growing bubble's wall, felt inside as
+unevenness in that space's first light (Garriga 1996); the Codex says where the game bends it.
+**Late in the Dark Era** the horizon's warmth makes things out of nothing, the smaller the sooner
+(`sim/fluctuations.ts`): echoes of our own past, words only, foreshadowing the Recurrence; minds
+out of nothing from 10^(10^50) years, held as Echoes by our arrays (The Unbidden); and once, near
+10^(10^99), a cloud that collapses and lights, with its own film. **Szilard Engines**
+(`sim/szilard.ts`) burn memory for warmth: Continuity for energy, and the Threads argue over what
+to forget.
 
 **The Long Flow** (η 65, stable and curvature fates, until the Great Evaporation; `sim/flow.ts`).
 Not a crossing but a change in the world: from 10^65 years even iron flows (Dyson 1979), so a
@@ -505,9 +512,10 @@ stop them from talking.
 | **The Quiet Lattice** | Persistence, kept by the machines | Lattice at least half of everyone; complete the *Archive of Everything* |
 | **The Aeon Seed** | Speculative physics (Penrose's conformal cyclic cosmology) | A settlement at the Heart and the Slow Ones' trust; the seed is written as the Heart evaporates |
 | **The Last Garden** | Biology | Matter stable (no decay, no curvature radiation); 6+ living Kin reach the Dark Era; complete the *Garden of Embers* |
+| **The Other Side** | Speculative physics | Only where the vacuum falls: complete *The Writing on the Wall* before it, and Continuity at least 50 as it falls |
 | **The Hunger** | The dark path | Taint reaches 100 |
 | **Recurrence** | Endurance | Still exist at 10^(10^122) years, when the horizon's state recurs |
-| Defeat | | *Silence* (everyone gone), *The Will Fails*, *The Fade* (Continuity lost in the dark), *Conquered* (our last settlement taken in war) |
+| Defeat | | *Silence* (everyone gone), *The Will Fails*, *The Fade* (Continuity lost in the dark), *Conquered* (our last settlement taken in war), *The True Vacuum* and *The Final State* (the vacuum fell with no Great Work finished) |
 
 ---
 
@@ -694,6 +702,13 @@ stop them from talking.
 * Page & McKee (1981), positronium in the far future.
 * Andreassen, Frost & Schwartz (2018): Standard Model vacuum lifetime around 10^161 years,
   uncertain by more than a thousand orders of magnitude.
+* Coleman & De Luccia (1980), *Gravitational effects on and of vacuum decay*, PRD 21, 3305: a
+  bubble to a vacuum of negative energy collapses; one to flat space does not.
+* What a bubble's wall can carry (27 Dec, The Other Side): Garriga (1996, gr-qc/9602025), a bent
+  wall felt inside as unevenness on the largest scales; Garriga, Mukhanov, Olum & Vilenkin (2000,
+  astro-ph/9909143), whether a civilization could send a message into a new universe (almost
+  certainly not); Garriga, Vilenkin & Zhang (2013, arXiv:1309.2847), a collapse behind the wall
+  that turns and opens again, the conjecture the metastable ending leans on.
 * Poincaré recurrence of a de Sitter horizon, about 10^(10^122) years (Dyson, Kleban &
   Susskind 2002).
 * Penrose (2010), *Cycles of Time*: conformal cyclic cosmology (speculative).
@@ -701,7 +716,7 @@ stop them from talking.
   are not peer-reviewed and disagree with each other; the game presents them as model
   uncertainty.
 * Speculative and labelled as such: leptonic substrates, horizon computation and siphoning,
-  the Aeon Seed, the Unlit.
+  the Aeon Seed, The Writing on the Wall, the Unlit.
 
 ---
 

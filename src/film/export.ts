@@ -3,7 +3,7 @@
 // Served by the Vite dev server only; the game's build never includes it.
 import '../ui/styles.css';
 import { renderCue, wavBase64 } from './cue';
-import { FILMS, type FilmId } from './films';
+import { FILMS, cueCut, type FilmId } from './films';
 import { FilmPlayer } from './player';
 
 const q = new URLSearchParams(location.search);
@@ -18,7 +18,7 @@ const eta = q.get('eta');
 // (the Long Dusk's cut for a game begun in the Twilight Interregnum: ?begun=interregnum, its first star's kelvin, a settlement still there)
 const begun = q.get('begun') === 'interregnum' ? ('interregnum' as const) : undefined;
 const homeK = q.get('homek');
-// (the vacuum's ending: ?vacuum=landscape for its landscape cut)
+// (the vacuum's endings, and The Other Side: ?vacuum=landscape for the landscape cut)
 const vacuum = q.get('vacuum') === 'landscape' ? ('landscape' as const) : q.get('vacuum') === 'higgs' ? ('higgs' as const) : undefined;
 host.style.setProperty('--film-accent', (FILMS[id] ?? FILMS.dusk).accent);
 const player = new FilmPlayer(host, FILMS[id] ? id : 'dusk', { quality: 'high', args: { fate: fate ?? undefined, eta: eta ? Number(eta) : undefined, begun, homeK: homeK ? Number(homeK) : undefined, homeLit: q.get('homelit') === '1', vacuum }, width: w, height: h, pixelRatio: 1 });
@@ -26,6 +26,6 @@ const player = new FilmPlayer(host, FILMS[id] ? id : 'dusk', { quality: 'high', 
 (window as unknown as { __film: unknown }).__film = {
   length: player.length,
   frame: (t: number) => player.frame(t),
-  cue: async () => wavBase64(await renderCue(player.id, player.length + 1.5, 48000, (player.id === 'end_vacuum' ? vacuum : fate) ?? undefined)),
+  cue: async () => wavBase64(await renderCue(player.id, player.length + 1.5, 48000, cueCut(player.id, { fate: fate ?? undefined, vacuum }))),
   ready: () => document.fonts.ready.then(() => true),
 };

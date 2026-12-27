@@ -114,7 +114,7 @@ export async function doEndTurn() {
   if (r.outcome) {
     // the ending's film first, where it has one (the music turns once the film is over)
     const film = endingFilmFor(r.outcome.ending);
-    if (film && filmsOn()) playFilm(film, { kind: 'outcome' }, { eta: s.eta, fate: fateOf(s), ...(film === 'end_vacuum' ? { vacuum: filmArgsOf(s).vacuum } : {}) });
+    if (film && filmsOn()) playFilm(film, { kind: 'outcome' }, { eta: s.eta, fate: fateOf(s), vacuum: filmArgsOf(s).vacuum });
     else {
       modal.value = { kind: 'outcome' };
       music.setMood('outcome');

@@ -360,6 +360,8 @@ html.kbd [tabindex='-1']:focus-visible { outline: none; }
 .crossing-body { position: relative; max-width: 760px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; max-height: calc(100vh / var(--z, 1)); overflow-y: auto; }
 .crossing-body .from { font-family: var(--f-display); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-faint); font-size: 14.5px; }
 .crossing-body h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(40px, calc(7vw / var(--z, 1)), 76px); letter-spacing: 0.08em; text-transform: uppercase; line-height: 0.95; color: var(--accent-soft); }
+/* (a defeat's title: .bad alone lost to the rule above, so until 27 Dec it looked like a victory's) */
+.crossing-body h1.bad { color: var(--bad); }
 .crossing-body .intro { font-family: var(--f-text); font-weight: 300; font-size: 18px; line-height: 1.6; color: var(--ink); }
 .crossing-body .lines { text-align: left; font-size: 15.5px; display: flex; flex-direction: column; gap: 4px; }
 

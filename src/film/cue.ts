@@ -789,11 +789,11 @@ function outlet(ctx: BaseAudioContext, out: AudioNode, quality: FilmQuality, s?:
   const bus = ctx.createGain();
   bus.gain.value = s?.gain ?? 1;
   bus.connect(out);
-  // a score that stops dead (score.ts `silence`): the bus shut at its beat, room and echo with it, and opened again for the title
+  // a score that stops dead (score.ts `silence`): the bus shut at its beat, room and echo with it, and opened again for the title (or where it goes on: `silenceTo`)
   if (s?.silence !== undefined) {
     const g = s.gain ?? 1;
     const t0 = at + (s.silence * 60) / s.bpm;
-    const t1 = at + (s.titleAt * 60) / s.bpm;
+    const t1 = at + ((s.silenceTo ?? s.titleAt) * 60) / s.bpm;
     bus.gain.setValueAtTime(g, Math.max(0, t0 - 0.004));
     bus.gain.linearRampToValueAtTime(0, t0);
     bus.gain.setValueAtTime(0, Math.max(t0, t1 - 0.02));

@@ -1,7 +1,7 @@
 // The films' sound, measured: renders each film's cue offline (the export page, film.html, as
 // tools/film-render.mjs does) and prints its peak and its loudness (RMS, dBFS), so a new score can
 // be held to the level of the old ones and kept from clipping.
-//   node tools/cue-levels.mjs [film...] [--fate=stable] [--stems]   (default: every film)
+//   node tools/cue-levels.mjs [film...] [--fate=stable] [--vacuum=landscape] [--stems]   (default: every film)
 // --stems: each instrument's own loudness too (rendered alone), to balance them.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -17,6 +17,7 @@ try {
 
 const args = process.argv.slice(2);
 const fate = args.find((a) => a.startsWith('--fate='))?.slice(7) ?? '';
+const vacuum = args.find((a) => a.startsWith('--vacuum='))?.slice(9) ?? '';
 const stems = args.includes('--stems');
 const named = args.filter((a) => !a.startsWith('--'));
 const port = 5181;
@@ -54,7 +55,7 @@ try {
   await page.waitForFunction(() => !!window.__film, null, { timeout: 120000 });
   const films = named.length ? named : await page.evaluate(async () => Object.keys((await import('/src/film/films.ts')).FILMS));
   for (const id of films) {
-    await page.goto(`http://localhost:${port}/film.html?film=${id}&w=320&h=180${fate ? `&fate=${fate}` : ''}`, { timeout: 120000 });
+    await page.goto(`http://localhost:${port}/film.html?film=${id}&w=320&h=180${fate ? `&fate=${fate}` : ''}${vacuum ? `&vacuum=${vacuum}` : ''}`, { timeout: 120000 });
     await page.waitForFunction(() => !!window.__film, null, { timeout: 120000 });
     const wav = await page.evaluate(() => window.__film.cue());
     const l = levels(wav);
@@ -81,7 +82,7 @@ try {
           }
           return out;
         },
-        [id, fate],
+        [id, fate || vacuum],
       );
       console.log('   ' + each.sort((a, b) => b[1] - a[1]).map(([v, r, p]) => `${v} ${r.toFixed(1)}/${p.toFixed(1)}`).join('  '));
     }

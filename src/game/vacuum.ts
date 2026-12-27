@@ -31,7 +31,7 @@
 // is a true constant; DESI's 2025 data hint it may be weakening (the Codex says so).
 
 import { hashSeed } from './rng';
-import type { GameState, Vacuum, VacuumSetting } from './types';
+import type { GameState, Outcome, Vacuum, VacuumSetting } from './types';
 
 const unit = (key: string) => (hashSeed(key) % 1000003) / 1000003;
 
@@ -57,6 +57,11 @@ export function vacuumOf(state: GameState): Vacuum {
 /** Do we know which vacuum we have? Chosen at the start, or found by the Vacuum Question. Nothing in the sky shows it before it falls. */
 export function vacuumKnown(state: GameState): boolean {
   return vacuumSetting(state) !== 'unknown' || state.civ.techs.includes('vacuum_question');
+}
+
+/** Do we know that ours will fall? Only then is there a wall to write on (data/works.ts, writing_on_the_wall). */
+export function fallKnown(state: GameState): boolean {
+  return vacuumKnown(state) && vacuumOf(state) !== 'stable';
 }
 
 // ------------------------------------------------------------------ the normal distribution
@@ -149,10 +154,19 @@ export function fallChance(v: Vacuum, from: number, to: number): number {
   return Math.min(1, Math.max(0, (fallenBy(v, to) - a) / (1 - a)));
 }
 
-/** The ending a fallen vacuum brings. */
+/** The ending a fallen vacuum brings: a defeat, unless what we wrote for its wall goes through (sim/endings.ts). */
 export const VACUUM_ENDING: Record<Exclude<Vacuum, 'stable'>, string> = { higgs: 'The True Vacuum', landscape: 'The Final State' };
 
 /** Is this the ending of a fallen vacuum? */
 export function isVacuumEnding(ending: string): boolean {
   return ending === VACUUM_ENDING.higgs || ending === VACUUM_ENDING.landscape;
+}
+
+/**
+ * What an ending counts as. A fallen vacuum is a defeat (27 Dec, the player: "vacuum bubble endings
+ * should be defeat"); from 7 Nov until then it was Endurance, and a game finished so says it still:
+ * its save is left as it is, and read as a defeat.
+ */
+export function outcomeKind(o: Pick<Outcome, 'kind' | 'ending'>): Outcome['kind'] {
+  return isVacuumEnding(o.ending) ? 'defeat' : o.kind;
 }

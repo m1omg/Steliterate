@@ -17,7 +17,9 @@
 // sound clips and each is about as loud as the others; and a game begun in the Twilight
 // Interregnum plays that age's own film before its words. And (3 Nov) such a game's own cut of the
 // Long Dusk's film, at the Last Gas: our first star a white dwarf, our first world frozen, a world
-// we settled; the plain cut as it was.
+// we settled; the plain cut as it was. The films a falling vacuum ends a game with (27 Dec): The True
+// Vacuum and The Final State say Defeat, The Other Side says Victory, each in two cuts that draw
+// their own pictures, and a moment drawn twice the same.
 const { check, start, finish, run } = require('../lib.cjs');
 run(async () => {
   const ck = await start('films', { films: true });
@@ -229,6 +231,43 @@ run(async () => {
     firstWords && theirs && plain && cut.frames[0] === cut.frames[2] && cut.frames[0] !== cut.frames[1],
     `a game begun in the Twilight Interregnum sees the Long Dusk's own cut: "${cut.first.split(' | ').filter((x) => /white dwarf|FIRST/i.test(x)).join(' · ')}", then "${cut.red.split(' | ').find((x) => /red dwarfs,/.test(x)) ?? ''}" and ${/A WORLD WE SETTLED/.test(cut.world) ? 'A WORLD WE SETTLED' : 'NO SETTLED WORLD'}; a moment drawn twice the same; ${plain ? 'a game begun in the Dusk sees the film as it was' : 'BUT THE PLAIN CUT CHANGED'}`,
   );
+  // the films a falling vacuum ends a game with (27 Dec), in the cuts of the two vacuums that fall:
+  // the vacuum's own is a defeat now, with last words that console no one; The Other Side a victory,
+  // its last light the shape of what we wrote. The two cuts' pictures differ, a moment drawn twice
+  // is the same
+  const vac = await page.evaluate(() => {
+    const at = (id, b, vacuum) => window.__stel.filmWords(id, (b * 60) / 84, { vacuum });
+    const draw = (id, b, vacuum) => window.__stel.filmFrames(id, [(b * 60) / 84, 1, (b * 60) / 84], 320, 180, 'high', false, { vacuum });
+    const out = {};
+    for (const v of ['higgs', 'landscape'])
+      out[v] = {
+        fell: at('end_vacuum', 33.5, v),
+        last: at('end_vacuum', 29, v),
+        title: at('end_other_side', 33.5, v),
+        inside: at('end_other_side', 23, v),
+        light: at('end_other_side', 28.8, v),
+        // (the chart, which each vacuum has its own of, and the last light)
+        frames: [draw('end_vacuum', 13, v), draw('end_other_side', 9.5, v), draw('end_other_side', 29.5, v)],
+      };
+    return out;
+  });
+  const vacWords =
+    /The True Vacuum \| Defeat/.test(vac.higgs.fell) &&
+    /The Final State \| Defeat/.test(vac.landscape.fell) &&
+    /is not finished/.test(vac.higgs.last) &&
+    /was not enough/.test(vac.landscape.last) &&
+    [vac.higgs, vac.landscape].every((x) => /The Other Side \| Victory/.test(x.title) && /a little uneven, in the shape of everyone you were/.test(x.light)) &&
+    /flat and quiet/.test(vac.landscape.inside) &&
+    !/flat and quiet/.test(vac.higgs.inside);
+  const vacFrames = vac.higgs.frames.every((f, i) => {
+    const g = vac.landscape.frames[i];
+    return f[0] === f[2] && g[0] === g[2] && f[0] !== f[1] && g[0] !== g[1];
+  });
+  const twoCuts = vac.higgs.frames.slice(0, 2).every((f, i) => f[0] !== vac.landscape.frames[i][0]);
+  check(
+    vacWords && vacFrames && twoCuts,
+    `a falling vacuum's films: "${vac.higgs.fell}", "${vac.landscape.fell}" and "${vac.higgs.title}", ${twoCuts ? 'each vacuum with its own cut' : 'BUT BOTH CUTS ALIKE'}${vacWords ? '' : `; WORDS WRONG: ${JSON.stringify(vac)}`}${vacFrames ? '' : '; A MOMENT DRAWN TWICE DIFFERS'}`,
+  );
   // off in Settings: a new game goes straight to the introduction
   await page.reload();
   await page.waitForTimeout(1500);
@@ -242,7 +281,8 @@ run(async () => {
   // the music, rendered offline: no film's clips, and each is about as loud as the others (the
   // Supernova's and the Last Horizon's detonations peak highest)
   const levels = [];
-  for (const id of ['interregnum', 'dusk', 'supernova', 'end_hunger', 'end_silence']) levels.push([id, await page.evaluate((x) => window.__stel.cueLevels(x), id)]);
+  for (const [id, cut] of [['interregnum'], ['dusk'], ['supernova'], ['end_hunger'], ['end_silence'], ['end_vacuum'], ['end_other_side'], ['end_other_side', 'landscape']])
+    levels.push([cut ? `${id} (${cut})` : id, await page.evaluate(([x, c]) => window.__stel.cueLevels(x, c), [id, cut])]);
   check(
     levels.every(([, l]) => l.peak < -0.1 && l.rms > -23 && l.rms < -15),
     `the films' music neither clips nor strays in loudness: ${levels.map(([id, l]) => `${id} peak ${l.peak.toFixed(1)}, RMS ${l.rms.toFixed(1)} dBFS`).join('; ')}`,

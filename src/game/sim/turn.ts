@@ -3,6 +3,7 @@ import { CLOUD_JOULES, cloudNotes, echoesOfThePast, holdTheUnbidden, mindsOutOfN
 import { asCiv, flushOutbox } from '../civs';
 import { tiesTurn } from './ties';
 import { STRUCTURE_BY_ID, structureLabel } from '../data/structures';
+import { WRITING } from '../data/works';
 import { ERA_BY_ID, POSITRONIUM_ETA, formatYears, logTurnLength, tideLength } from '../eras';
 import { ICE_MELTS_K, LIFE_LIMIT_K, SURFACE_LIFE, bodyClimate, drainHalo, evolveUniverse, flashSheltered, giantWorld, lampsOver, seededLifeUnkept, siphonsRunning, steamWorld, sunGone, turnsToFreeze, vitalityLoss, type EvolutionNote } from '../physics';
 import type { Body, Colony, CrossingReport, GameState, Outcome, Signal, StarSystem } from '../types';
@@ -23,7 +24,7 @@ import { finishQueued } from './queue';
 import { governorQueue } from './governor';
 import { coolAccord } from './accord';
 import { MATTER_AS_ENERGY, capacity, clockShare, colonyTurn, latticeAlienation, reserveCapacity, upkeepOf, type TurnContext } from './economy';
-import { checkEndings, workCost } from './endings';
+import { checkEndings, workDone } from './endings';
 import { pruneFinds, queueEvent, rollRandomEvent } from './events';
 import { advanceFleets, autoExplore, createColony, deepFor, destroyColony, fleetUpkeep, repairFleets, surveyWhereStationed, updateDetection } from './fleets';
 import { updateForecasts } from './forecast';
@@ -633,8 +634,8 @@ function researchAndWorks(state: GameState, t: CivTurn) {
     const share = civ.researching ? 0.5 : 1;
     civ.works[civ.work] = (civ.works[civ.work] ?? 0) + insight * share;
     research = insight * (1 - share);
-    if ((civ.works[civ.work] ?? 0) >= workCost(state, civ.work)) {
-      log(state, `The Great Work is complete.`, 'era');
+    if (workDone(state, civ.work)) {
+      log(state, civ.work === WRITING ? 'The Writing on the Wall is finished. What we are lies across the dark, as broadly as we could write it. Now it waits, and so do we.' : `The Great Work is complete.`, 'era');
       civ.work = null;
     }
   }

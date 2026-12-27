@@ -39,7 +39,8 @@ export type FilmId =
   | 'end_silence'
   | 'end_fade'
   | 'end_will_fails'
-  | 'end_vacuum';
+  | 'end_vacuum'
+  | 'end_other_side';
 /** The films that end a game. */
 export type EndingId = Extract<FilmId, `end_${string}`>;
 
@@ -63,7 +64,7 @@ export interface FilmArgs {
   begun?: 'interregnum';
   homeK?: number;
   homeLit?: boolean;
-  /** (the vacuum's ending, 7 Nov) which vacuum fell: the Higgs field's (absent) or a landscape vacuum's, its cut and its score's. */
+  /** (the vacuum's endings, 7 Nov, and The Other Side's, 27 Dec) which vacuum fell: the Higgs field's (absent) or a landscape vacuum's, its cut and its score's. */
   vacuum?: 'higgs' | 'landscape';
 }
 
@@ -139,6 +140,11 @@ export function crossingFilm(title: string | undefined, to: string): FilmId | nu
   return null;
 }
 
+/** Which cut of its score a film plays: by the vacuum that fell, for the films a falling vacuum ends a game with, else by the fate of matter (score.ts, `FATE_SCORES`). */
+export function cueCut(id: FilmId, args: Pick<FilmArgs, 'fate' | 'vacuum'> | undefined): string | undefined {
+  return id === 'end_vacuum' || id === 'end_other_side' ? args?.vacuum : args?.fate;
+}
+
 /** The film of an ending, by its name, or null for one with none. */
 export function endingFilmFor(ending: string): FilmId | null {
   const by: Record<string, FilmId> = {
@@ -154,6 +160,7 @@ export function endingFilmFor(ending: string): FilmId | null {
     'The Will Fails': 'end_will_fails',
     'The True Vacuum': 'end_vacuum',
     'The Final State': 'end_vacuum',
+    'The Other Side': 'end_other_side',
   };
   return by[ending] ?? null;
 }

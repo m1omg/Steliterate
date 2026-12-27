@@ -2,7 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { audio } from '../../audio/core';
 import { music } from '../../audio/music';
 import { playCue } from '../../film/cue';
-import { FILMS, type FilmArgs, type FilmId } from '../../film/films';
+import { FILMS, cueCut, type FilmArgs, type FilmId } from '../../film/films';
 import { FilmPlayer, audioClock, elapsedClock, type FilmClock } from '../../film/player';
 import { engine, modal, sawFilm, settings, type Modal } from '../store';
 
@@ -63,7 +63,7 @@ export function FilmScreen({ id, args, then }: { id: FilmId; args?: FilmArgs; th
         let clock: FilmClock = elapsedClock();
         if (a && a.ctx.state === 'running') {
           const at = a.ctx.currentTime + 0.1;
-          voice = playCue(id, a.ctx, a.film, at, id === 'end_vacuum' ? args?.vacuum : args?.fate, settings.value.quality);
+          voice = playCue(id, a.ctx, a.film, at, cueCut(id, args), settings.value.quality);
           clock = audioClock(a.ctx, at);
         }
         player.play(clock);

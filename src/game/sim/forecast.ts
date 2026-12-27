@@ -13,6 +13,8 @@ import { thinShare, thinning, thinningFrom } from './thinning';
 import { POSITRONIUM_DECAY, positroniumHere } from './positronium';
 import { COLLAPSE_FROM, IRON_ETA, collapsing, darkTurnsAtTide, ironAge, supernovaEta, willExplode } from './deeptime';
 import { STRUCTURE_BY_ID } from '../data/structures';
+import { WORK_BY_ID, WRITING, WRITING_CONTINUITY } from '../data/works';
+import { workCost, workDone } from './endings';
 import { GIANT, giantReach, youngLife } from '../stellar';
 import { THREAD_DEFS } from '../data/threads';
 import { THREADS } from '../types';
@@ -71,10 +73,23 @@ function lambdasAhead(state: GameState, n: number): number[] {
   return out;
 }
 
+/** The Writing on the Wall in the vacuum's warning (data/works.ts): how far it is, and once finished whether we are whole enough for the wall to carry it. */
+function writingWords(state: GameState): string {
+  const w = WORK_BY_ID[WRITING];
+  if (!hasTech(state, w.tech)) return 'Something of us might still be carried through it (research Reading the Wall).';
+  const put = state.civ.works[WRITING] ?? 0;
+  if (!put) return `${w.name}, a Great Work, might carry something of us through: it can be begun ${calendarEra(state) === 'dark' ? 'now' : 'in the Dark Era'}.`;
+  if (!workDone(state, WRITING)) return `${w.name} is ${Math.floor((put / workCost(state, WRITING)) * 100)}% written.`;
+  const c = Math.floor(state.civ.continuity);
+  if (state.civ.taint > w.maxTaint) return `${w.name} is finished, but with Taint at ${Math.round(state.civ.taint)} what it says is no longer us: under ${w.maxTaint + 1} as the vacuum falls, or it is lost.`;
+  if (state.civ.continuity < WRITING_CONTINUITY) return `${w.name} is finished, but at Continuity ${c} we are worn too thin for it to carry: at least ${WRITING_CONTINUITY} as the vacuum falls, or it is lost.`;
+  return `${w.name} is finished, and waits: with Continuity still at least ${WRITING_CONTINUITY} as the vacuum falls (${c} now), what we are goes through.`;
+}
+
 /** The vacuum's warning: before the Dark Era when in it, in it the chance this turn and within five. */
 function vacuumForecast(state: GameState, vac: 'higgs' | 'landscape'): Omit<Forecast, 'uid'> {
   const what = vac === 'higgs' ? 'a bubble of the true vacuum will come at nearly the speed of light' : 'space will fall to its final state, a sink nothing returns from';
-  const stands = 'There is no warning and no defence: only a Great Work finished first stands.';
+  const stands = `There is no warning and no defence: only a Great Work finished first stands. ${writingWords(state)}`;
   const tide = (q: number) => darkTurnsAtTide(state, Math.pow(10, fallQuantile(vac, q)));
   if (calendarEra(state) !== 'dark') {
     const text =

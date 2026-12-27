@@ -7,20 +7,28 @@
 // - a landscape vacuum falls to its final state between λ 34 and 122, always before the Recurrence;
 // - the chance the forecast gives rises every turn, at every length and pace, and is the
 //   distribution's, never the hidden date's;
-// - the fall ends the game for everyone (Endurance: "The True Vacuum", "The Final State"), after a
-//   Work finished that turn and before the Fade and the Recurrence;
+// - the fall ends the game for everyone ("The True Vacuum", "The Final State"), after a Work finished
+//   that turn and before the Fade and the Recurrence: a defeat (27 Dec, the player: "vacuum bubble
+//   endings should be defeat"; until then Endurance, and a game finished so is read as a defeat);
+// - The Other Side (27 Dec, "make a new ending where one seeds the new vacuum with the pattern of
+//   one civilization, preserving it in some form"): Reading the Wall and The Writing on the Wall only
+//   where the vacuum is known to fall, and ours alone; the Work only in the Dark Era; finished, it
+//   waits for the fall, and wins if Continuity is then at least 50 and Taint at most 29;
 // - the False Vacuum event comes only while the vacuum is unknown; the Chronometer's marks follow
 //   what is known.
 import { deepMilestonesFor, stepTime } from '../../../src/game/eras';
 import { EVENT_BY_ID } from '../../../src/game/data/events';
 import { TECH_BY_ID } from '../../../src/game/data/techs';
+import { DARK_ENDING, ENDURANCE_ENDING, VACUUM_EPILOGUE, WORK_BY_ID, WRITING, WRITING_CONTINUITY } from '../../../src/game/data/works';
 import { newGame } from '../../../src/game/newGame';
 import { Rng } from '../../../src/game/rng';
-import { checkEndings, workCost } from '../../../src/game/sim/endings';
+import { startWork } from '../../../src/game/sim/actions';
+import { continuityLoss } from '../../../src/game/sim/continuity';
+import { checkEndings, workCost, workDone, workRequirementMet } from '../../../src/game/sim/endings';
 import { updateForecasts } from '../../../src/game/sim/forecast';
-import { completeTech, techVisible } from '../../../src/game/sim/research';
+import { completeTech, techAvailable, techVisible } from '../../../src/game/sim/research';
 import { endTurn } from '../../../src/game/sim/turn';
-import { LANDSCAPE_FROM, LANDSCAPE_TO, VACUUM_ENDING, fallChance, fallQuantile, vacuumFallsAt, vacuumKnown, vacuumOf, zOf } from '../../../src/game/vacuum';
+import { LANDSCAPE_FROM, LANDSCAPE_TO, VACUUM_ENDING, fallChance, fallKnown, fallQuantile, outcomeKind, vacuumFallsAt, vacuumKnown, vacuumOf, zOf } from '../../../src/game/vacuum';
 import { hashSeed } from '../../../src/game/rng';
 import type { EpochLength, GameState } from '../../../src/game/types';
 import { darkGame } from '../darkgame';
@@ -83,7 +91,7 @@ for (const length of ['brief', 'standard', 'vast'] as EpochLength[]) {
     n++;
   }
   const o = s.civ.outcome;
-  check(o?.ending === VACUUM_ENDING.higgs && o.kind === 'endurance' && before < at && Math.log10(s.eta) >= at, `a Higgs game ends as the turn passes its date (λ ${at.toFixed(2)}): ${o?.kind} "${o?.ending}" in Dark turn ${n}, λ ${before.toFixed(2)} to ${Math.log10(s.eta).toFixed(2)}`);
+  check(o?.ending === VACUUM_ENDING.higgs && o.kind === 'defeat' && before < at && Math.log10(s.eta) >= at, `a Higgs game ends as the turn passes its date (λ ${at.toFixed(2)}): ${o?.kind} "${o?.ending}" in Dark turn ${n}, λ ${before.toFixed(2)} to ${Math.log10(s.eta).toFixed(2)}`);
   check(n >= 6 && n <= 18, `early in the Dark Era (turn ${n})`);
 }
 {
@@ -102,6 +110,108 @@ for (const length of ['brief', 'standard', 'vast'] as EpochLength[]) {
   const v = darkGame();
   v.eta = Math.pow(10, 122.5);
   check(checkEndings(v)?.ending === 'Recurrence', 'a stable vacuum: the Recurrence, as ever');
+}
+
+// ---------------------------------------------------------------- a defeat, and how it was counted before
+{
+  const old = (ending: string) => outcomeKind({ kind: 'endurance', ending });
+  check(old(VACUUM_ENDING.higgs) === 'defeat' && old(VACUUM_ENDING.landscape) === 'defeat' && old(ENDURANCE_ENDING.ending) === 'endurance' && outcomeKind({ kind: 'victory', ending: 'The Other Side' }) === 'victory' && outcomeKind({ kind: 'dark', ending: DARK_ENDING.ending }) === 'dark', 'a game finished while a fall was Endurance is read as a defeat, and no other ending changes');
+  check(Object.values(VACUUM_ENDING).every((e) => (VACUUM_EPILOGUE[e] ?? '').length > 200 && !/You lasted/.test(VACUUM_EPILOGUE[e])), 'their last words no longer console');
+}
+
+// ---------------------------------------------------------------- The Other Side
+const wall = TECH_BY_ID.reading_the_wall;
+const work = WORK_BY_ID[WRITING];
+{
+  const stable = darkGame();
+  const unknown = darkGame({ vacuum: 'unknown' });
+  check(['higgs', 'landscape'].every((v) => techVisible(darkGame({ vacuum: v as 'higgs' }), wall) && techAvailable(darkGame({ vacuum: v as 'higgs' }), wall.id)), 'Reading the Wall where the vacuum was chosen to fall');
+  check(!techVisible(stable, wall) && !fallKnown(stable) && !techVisible(unknown, wall) && !fallKnown(unknown), 'not where it is stable, nor before we know');
+  // an unknown vacuum, told by the Vacuum Question: seeds holding each of the three
+  const told: Record<string, boolean> = {};
+  for (let seed = 1000; Object.keys(told).length < 3 && seed < 1030; seed++) {
+    const g = newGame({ seed, civsAsleep: true, vacuum: 'unknown' });
+    g.civ.techs.push('vacuum_question');
+    told[vacuumOf(g)] = techVisible(g, wall);
+  }
+  check(told.stable === false && told.higgs === true && told.landscape === true, `an unknown vacuum: once told, only where it falls (${JSON.stringify(told)})`);
+}
+{
+  // only in the Dark Era
+  const b = darkGame({ vacuum: 'higgs' });
+  b.era = 'blackhole';
+  b.civ.techs.push(wall.id);
+  check(startWork(b, WRITING) === 'Not in this age.', 'the Writing is not to be begun before the Dark Era');
+  // begun, finished, and waiting; then the wall
+  const s = darkGame({ vacuum: 'higgs' });
+  check(startWork(s, WRITING) === 'Needs research.', 'nor without its research');
+  s.civ.techs.push(wall.id);
+  check(s.civ.energy < work.energy && startWork(s, WRITING) === `Beginning it needs ${work.energy} energy.`, 'nor without the energy');
+  s.civ.energy = 4000;
+  const e0 = s.civ.energy;
+  check(startWork(s, WRITING) === null && s.civ.work === WRITING && e0 - s.civ.energy === work.energy, `begun, for ${work.energy} energy`);
+  s.civ.works[WRITING] = workCost(s, WRITING) - 1;
+  s.civ.flags.insight_bank = 0;
+  s.civ.pending.length = 0;
+  endTurn(s);
+  check(workDone(s, WRITING) && !s.civ.work && !s.civ.outcome && workRequirementMet(s, WRITING), `finished, it does not end the game (Continuity ${s.civ.continuity.toFixed(1)}): it waits`);
+  check(s.civ.log.some((l) => /The Writing on the Wall is finished/.test(l.text)), 'and the Record says so');
+  let n = 0;
+  while (!s.civ.outcome && n < 60) {
+    s.civ.pending.length = 0;
+    s.civ.energy = Math.max(s.civ.energy, 4000);
+    s.civ.continuity = 80;
+    endTurn(s);
+    n++;
+  }
+  const o = s.civ.outcome;
+  check(o?.kind === 'victory' && o.ending === 'The Other Side' && o.ending === work.ending && Math.log10(s.eta) >= vacuumFallsAt(s), `until the vacuum falls: ${o?.kind} "${o?.ending}", ${n} turns later`);
+}
+{
+  /** The vacuum fallen, the Writing `done` as a share of its cost, at this Continuity and Taint. */
+  const fall = (vacuum: 'higgs' | 'landscape', done: number, continuity: number, taint = 0) => {
+    const s = darkGame({ vacuum });
+    s.eta = Math.pow(10, vacuumFallsAt(s) + 0.01);
+    s.civ.works[WRITING] = workCost(s, WRITING) * done;
+    s.civ.continuity = continuity;
+    s.civ.taint = taint;
+    return checkEndings(s);
+  };
+  for (const v of ['higgs', 'landscape'] as const) {
+    const at = fall(v, 1, WRITING_CONTINUITY);
+    const under = fall(v, 1, WRITING_CONTINUITY - 0.1);
+    check(at?.ending === 'The Other Side' && under?.kind === 'defeat' && under.ending === VACUUM_ENDING[v], `${v}: as it falls, Continuity ${WRITING_CONTINUITY} carries it (${at?.ending}), ${WRITING_CONTINUITY - 0.1} does not (${under?.ending})`);
+    const part = fall(v, 0.99, 100);
+    const none = fall(v, 0, 100);
+    check(part?.kind === 'defeat' && none?.kind === 'defeat', `${v}: unfinished, or not begun: a defeat`);
+    check(fall(v, 1, 90, work.maxTaint)?.kind === 'victory' && fall(v, 1, 90, work.maxTaint + 1)?.kind === 'defeat', `${v}: with Taint at ${work.maxTaint} it is still us, at ${work.maxTaint + 1} no longer`);
+  }
+  // a Work that ends the game as it is finished still comes first, and another civilization has no part in it
+  const s = darkGame({ vacuum: 'higgs' });
+  s.eta = Math.pow(10, vacuumFallsAt(s) + 0.01);
+  s.civ.works[WRITING] = workCost(s, WRITING);
+  s.civ.works.hibernal_cascade = workCost(s, 'hibernal_cascade');
+  check(checkEndings(s)?.ending === 'The Long Thought', 'another Work finished as it falls comes first');
+  const t = darkGame({ vacuum: 'higgs' });
+  t.civ.continuity = 100;
+  check(workRequirementMet(t, WRITING), 'ours: whole enough');
+  t.player = 'someone else';
+  check(!workRequirementMet(t, WRITING), 'and ours alone: not another civilization’s');
+}
+{
+  // what the forecast says of it, step by step
+  const said = (put: number, continuity: number, tech = true, taint = 0) => {
+    const s = darkGame({ vacuum: 'higgs' });
+    if (tech) s.civ.techs.push(wall.id);
+    if (put) s.civ.works[WRITING] = workCost(s, WRITING) * put;
+    s.civ.continuity = continuity;
+    s.civ.taint = taint;
+    updateForecasts(s);
+    return s.civ.forecasts.find((x) => x.kind === 'vacuum')?.text ?? '';
+  };
+  check(/research Reading the Wall/.test(said(0, 100, false)) && /can be begun now/.test(said(0, 100)) && /is 40% written/.test(said(0.4, 100)), 'the forecast says how far it is: the research, begun, part done');
+  check(/is finished, and waits/.test(said(1, 78)) && /78 now/.test(said(1, 78)) && /worn too thin/.test(said(1, 46)) && /no longer us/.test(said(1, 78, true, 40)), 'and once finished, whether we are whole enough for it to carry');
+  check(continuityLoss(darkGame({ vacuum: 'higgs' }), false) > 0, '(and every turn in the dark costs some of it)');
 }
 
 // ---------------------------------------------------------------- what we know of it

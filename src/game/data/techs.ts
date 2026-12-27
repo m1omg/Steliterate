@@ -46,6 +46,8 @@ export interface TechDef {
   interregnumOnly?: boolean;
   /** Only in a game whose vacuum was left unknown at its start (vacuum.ts): in any other there is nothing to find out. */
   vacuumUnknown?: boolean;
+  /** Only where we know our vacuum will fall (vacuum.ts, fallKnown): nowhere else is there a wall to write on. */
+  needsFall?: boolean;
 }
 
 const T = (t: TechDef) => t;
@@ -134,6 +136,7 @@ export const TECHS: TechDef[] = [
   T({ id: 'conformal_mathematics', name: 'Conformal Mathematics', era: 'blackhole', field: 'continuity', cost: 1200, requires: [], speculative: true, desc: 'Speculative, after Penrose: if the end of one universe is the beginning of the next, something could be written across the seam. Enables the Aeon Seed.' }),
   T({ id: 'error_correction', name: 'Deep Error Correction', era: 'blackhole', field: 'continuity', cost: 800, requires: [], desc: 'Keep a pattern intact across unimaginable time. Unlocks Error-Correction Arrays.' }),
   T({ id: 'vacuum_question', name: 'The Vacuum Question', era: 'blackhole', field: 'continuity', cost: 700, requires: [], vacuumUnknown: true, desc: 'Measure the top quark and the Higgs boson to the last digit, and search for whatever lies beyond them: is our vacuum the lowest there is, and if not, how long will it hold?' }),
+  T({ id: 'reading_the_wall', name: 'Reading the Wall', era: 'blackhole', field: 'continuity', cost: 1000, requires: [], speculative: true, needsFall: true, desc: 'Speculative: nothing can stop the fall, but a dent in the wall that brings it would be unevenness in the first light of the space behind it, and what is broad enough might be carried through. Enables the Great Work The Writing on the Wall.' }),
   T({ id: 'last_horizon_protocols', name: 'Last Horizon Protocols', era: 'blackhole', field: 'continuity', cost: 900, requires: [], desc: 'Losses when the last black holes die are halved.', effects: { crossing: 0.5 } }),
 
   // ============================================================ IV. Dark

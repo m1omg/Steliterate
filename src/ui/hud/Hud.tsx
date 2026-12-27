@@ -517,7 +517,7 @@ function todoItems(s: GameState): { text: string; tip: string; go: () => void }[
   const ships = idleShips(s);
   const unanswered = unansweredSignals(s);
   const todo: { text: string; tip: string; go: () => void }[] = [];
-  if (!s.civ.researching) todo.push({ text: 'Research paused', tip: 'Nothing is being researched. Open the research web.', go: () => (modal.value = { kind: 'research' }) });
+  if (!s.civ.researching) todo.push({ text: 'Research paused', tip: s.civ.work ? 'All our insight goes into the Great Work. Open the research web to study something beside it.' : 'Nothing is being researched. Open the research web.', go: () => (modal.value = { kind: 'research' }) });
   if (idle.length)
     todo.push({
       text: `${idle.length} idle settlement${idle.length > 1 ? 's' : ''}`,
