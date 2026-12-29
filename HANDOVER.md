@@ -17,15 +17,22 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   m1omg/Steliterate#60 (`f85739f`, `index-CgxQ4W4K.js`); the work branch and `next` are ahead of
   it. A fix the player wants at the main address must be made on a branch from `main`, not
   merged from the work branch.
-- **At /next/** (`index-C9hoXnJT.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
-  Nov), the Dark Era's six (§3; at /next/ since 14 Nov), and the vacuum's falls as defeats with The
-  Other Side (§3; at /next/ since 29 Dec).
+- **At /next/** (`index-BBfVrCG4.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
+  Nov), the Dark Era's six (§3; at /next/ since 14 Nov), the vacuum's falls as defeats with The
+  Other Side (§3; at /next/ since 29 Dec), and every Codex page opening at its title (§3; the same
+  day).
 - **Nothing is in flight.** The work branch and `next` hold the same work. The next batch goes the
   same way: previews of any film or music first, the player's word, then
   `git push origin claude/epic-wozniak-lyhulf:next`, never a PR into `main`; check both addresses;
   write it down here, in CLAUDE.md ("ONLY to /next") and in SESSION-NOTES.
 
-### The last thing done (26 to 29 Dec)
+### The last thing done (29 Dec)
+- "Yes, fix the Codex": every page opens at its title now, on wide screens, phones and in the
+  magnifier mode (§3; CHANGELOG, "Every Codex page opens at its title"). At /next/ as `c63ac26`;
+  `browser/codex` passes on the live page. The settlement panel has the same fault, told to them in
+  the plan and not taken up (§6, 4).
+
+### Before it (26 to 29 Dec)
 - The player asked for the vacuum's endings to be defeats and for a new ending "where one seeds the
   new vacuum with the pattern of one civilization". Three questions, then a plan, approved on 27
   Dec; built, tuned on the harness and validated the same day (§3; CHANGELOG, "The vacuum's falls
@@ -35,7 +42,7 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   byte for byte, and `browser/vacuum` passes on the live page (DEV-NOTES, "Commit and go live").
 - They also asked for the ideas and the Slovak glossary: told (§6, 1 and 7), no pick yet.
 
-### Before it (6 to 14 Nov)
+### Before that (6 to 14 Nov)
 - The Dark Era's six (§3; CHANGELOG, "The Dark Era's six"; SESSION-NOTES, "Then (6 and 7 Nov)").
   It was built and validated on 7 Nov, harness and all, after two fixes the validation found:
   `27628d7` makes Szilard Engines a deliberate choice, researched only when one would be lit;
@@ -104,8 +111,8 @@ last.
   |---|---|---|---|
   | Address | https://m1omg.github.io/Steliterate/ | https://m1omg.github.io/Steliterate/next/ | https://m1omg.github.io/Steliterate/archive/2026-10-27/ (and `/archive/2026-10-13/`) |
   | Branch | `main` | `next`, a copy of `claude/epic-wozniak-lyhulf` | `public/archive/` in the build, never edited |
-  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), and the vacuum's falls as defeats with The Other Side, `a52daf4` (29 Dec); the Interregnum offered | `0279db1` (PR #45), and `4aaaa2a` (13 Oct) |
-  | Live script | `index-CgxQ4W4K.js` | `index-C9hoXnJT.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
+  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), the vacuum's falls as defeats with The Other Side, `a52daf4`, and the Codex's pages, `c63ac26` (both 29 Dec); the Interregnum offered | `0279db1` (PR #45), and `4aaaa2a` (13 Oct) |
+  | Live script | `index-CgxQ4W4K.js` | `index-BBfVrCG4.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
   | Saves | `steliterate2.` keys (their own; slots' data in IndexedDB `steliterate2` since 1 Nov) | the same | `steliterate.` keys |
 
 ## 2. Read in this order
@@ -448,6 +455,14 @@ has the figures for each.
   - At /next/ as `a52daf4`, script `index-C9hoXnJT.js`. Checks: `unit/vacuum`, `browser/vacuum`,
     `browser/films`. DESIGN has the physics' sources.
 
+- **Every Codex page opens at its title** (29 Dec; at /next/ only: "Yes, fix the Codex"): the list
+  of pages and the text shared one scroller that choosing a page never moved, so a page low in the
+  list opened partway down (458 px past its title in a laptop's window). On a wide screen the two
+  scroll apart now; on a phone and in the magnifier mode the window goes past the list to the title;
+  the focus goes to the title, so the keys scroll the text, and Shift+Tab goes back to the list. At
+  /next/ as `c63ac26`, script `index-BBfVrCG4.js`; check `browser/codex`; DEV-NOTES, Gotchas ("Two
+  scrollers").
+
 ## 4. Baselines (27 Dec)
 
 These are from the last validation of a rule change, the vacuum's falls as defeats and The Other
@@ -459,7 +474,7 @@ Side (27 Dec; at /next/ since 29 Dec).
 | Playtest | passes (30/144 Hz parity) |
 | savecompat | 11 saves (the player's turn-52 flare save among them) |
 | Unit checks | 118 |
-| Browser checks | 83, the full suite in three lanes |
+| Browser checks | 84 (83 at the last full run, in three lanes; `codex` since 29 Dec) |
 | 300 games (survive / victories / Degenerate Age turns) | 181 / 69 / 102 |
 | By fate | decay 108 / 148, stable 29 / 81, curvature 44 / 71 |
 | 300 at Harsh | 151 / 29 / 92 |
@@ -528,9 +543,9 @@ Start none of these without their word.
    - The player said Firefox ran the films "very slow". That was before the fixes of 15 Oct;
      how they play there now is not known.
 4. **Offers with no answer** (12 and 13 Oct, the audit of 31 Oct, and 29 Dec):
-   - the Codex opens a page low in its list partway down the text, its title out of sight (seen 29
-     Dec, at both addresses): the list and the text share one scroller, and choosing a page never
-     takes it back up (`Misc.tsx`). A small fix;
+   - the settlement panel's two tabs share a scroller, as the Codex's list and text did: scrolled
+     down in Build, Overview opens near its end (400 of 461 px; `ColonyPanel` in `Drawer.tsx`; seen 29
+     Dec, at both addresses). A small fix, offered with the Codex's plan;
    - pulsar beams in line with real pulsars, or a stated bend;
    - Burst Catchers in neighbouring systems banking a share of a burst at η 68;
    - a rogue world's Coldminds at the dark-sky half upkeep;

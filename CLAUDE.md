@@ -75,7 +75,8 @@ echo) and the Long Dusk's film at the Last Gas in a game begun in the Interregnu
 as the Long Dusk (`76a35e7`, at /next/ on 7 Nov), the Dark Era's six that follow it (`7c2e3df`,
 at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."), and the vacuum's falls
 as defeats with a new ending, The Other Side (`a52daf4`, at /next/ on 29 Dec, after its four
-previews: "Go for it"). A fix wanted at the main address is made on a branch from `main`.
+previews: "Go for it"), and every Codex page opening at its title (`c63ac26`, the same day: "Yes, fix
+the Codex"). A fix wanted at the main address is made on a branch from `main`.
 The player asked me to open and merge these myself, every time, once a batch is
 validated ("Always. You merge pls.", 9 Oct). The old live branch stays behind `main`: never push
 an older commit to it, as Pages builds it too and would put the older build live.

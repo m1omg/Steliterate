@@ -255,6 +255,13 @@ clone, with none of this session's scratch files, uploads or memory: everything 
     - at /next/: the four previews went to the player on 27 Dec (The Other Side in both cuts, the two
       defeats). They said "Go for it", and it went to `next` on 29 Dec (`a52daf4`, live script
       `index-C9hoXnJT.js`); `main` stays at PR m1omg/Steliterate#60. No pick among the three ideas.
+  - Then (29 Dec): checking the live page, I found that choosing a page low in the Codex's list opened
+    it partway down, and asked "Shall I fix the Codex so every page opens at its title?" They said
+    "Yes, fix the Codex", and approved the plan as it was: the Codex alone. The plan named the same
+    fault in the settlement panel (Build and Overview share a scroller) and offered it ("Say 'both'");
+    not taken up, so it is not built. CHANGELOG, "Every Codex page opens at its title". At /next/ as
+    `c63ac26` (live script `index-BBfVrCG4.js`); `main` stays at PR m1omg/Steliterate#60, with the fault. No
+    Firefox in the container: the fix is tested in Chromium only, and they were told so.
   - **The audit of 31 Oct** (the player: "check for other unimplemented things too"), against the
     plans and these notes, each checked in the code:
     - planned and approved, not built: the Lancer and the Penrose Corsair ("deferred, not dropped",

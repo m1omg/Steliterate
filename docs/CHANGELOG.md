@@ -5355,3 +5355,8 @@ list. Only where the whole list fits (2560×1440) did pages open right.
   fails 12 of its 16 lines.
 - Not changed: the settlement panel's tabs share a scroller in the same way (scrolled down in Build,
   Overview opens near its end). Offered to the player with the plan.
+- **Validated:** tsc and the build clean (`index-BBfVrCG4.js`); the playtest; savecompat on its 11 saves;
+  all 118 unit checks; the browser checks `codex`, `a11y`, `lowvision`, `mobile`, `films` and
+  `translate`. No rule changed, so no harness run. In Chromium only: the container has no Firefox. At
+  /next/ as `c63ac26`; `browser/codex` passes on the live page. The main address keeps PR
+  m1omg/Steliterate#60.
