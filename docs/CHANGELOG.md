@@ -5334,3 +5334,24 @@ half was kept for later). A Work's card shows the turns left at what goes into i
   Other Side in both cuts, the two defeats) were sent to the player on 27 Dec. They said "Go for it",
   and it went to /next/ on 29 Dec as `a52daf4`, the same script; `browser/vacuum` passes on the live
   page too. The main address keeps PR m1omg/Steliterate#60.
+
+## Every Codex page opens at its title (29 Dec; at /next/ only)
+
+Seen on the live page while The Other Side was checked there, and told to the player: "Yes, fix the
+Codex". The list of pages and the text shared one scroller, and choosing a page never moved it, so a
+page opened wherever the list had been scrolled to. Its title stood 458 px above what is seen in a
+laptop's window (1366×650), 208 px above at 1400×900, and near the bottom of a phone's, under the
+list. Only where the whole list fits (2560×1440) did pages open right.
+
+- **On a wide screen** the list and the text scroll each on its own: a page opens at its title, and
+  the list stays where it was.
+- **In one column** (a phone, the magnifier mode) choosing a page goes past the list to its title; the
+  list is a scroll up. A short page's title reaches the top too.
+- **By keyboard** the focus goes to the title, so Page Down, the arrows and End scroll the text (left
+  on the list's button, they would now scroll the list), and in the magnifier mode the magnifier
+  follows it. Shift+Tab goes back to the page's place in the list, Tab and Enter open the next.
+- After a film played from Films seen, the Codex comes back with that entry in view.
+- Check: `browser/codex` (every page at five sizes; the wheel, the keys, a film). The build before
+  fails 12 of its 16 lines.
+- Not changed: the settlement panel's tabs share a scroller in the same way (scrolled down in Build,
+  Overview opens near its end). Offered to the player with the plan.

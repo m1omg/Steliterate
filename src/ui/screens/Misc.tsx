@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { music, PIECES, pieceOn, TRACK_CHOICES, type Piece, type TrackKey } from '../../audio/music';
 import { ERA_BY_ID } from '../../game/eras';
 import { PREVIEW } from '../../channel';
@@ -17,7 +17,7 @@ import { CODEX } from './Codex';
 import { MANUAL } from './Manual';
 import { startTutorial } from '../hud/Tutorial';
 import { ModalFrame } from './Frame';
-import { applyLowVision, pressable } from '../a11y';
+import { applyLowVision, focusTitle, pressable } from '../a11y';
 
 const LOG_FILTERS: { id: 'all' | LogEntry['kind']; name: string }[] = [
   { id: 'all', name: 'All' },
@@ -68,7 +68,37 @@ export function LogModal({ s }: { s: GameState }) {
 }
 
 export function CodexModal({ topic }: { topic?: string }) {
-  const [cur, setCur] = useState(topic ?? MANUAL[0].id);
+  // (an object: choosing the page already open is a choice too)
+  const [page, setPage] = useState({ id: topic ?? MANUAL[0].id });
+  const cur = page.id;
+  const box = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
+  // A page opens at its title (29 Dec: it opened wherever the list had been scrolled to, as the two
+  // shared one scroller). On a wide screen the text scrolls beside the list, which stays where it
+  // was; in one column (a phone, the magnifier mode) the window scrolls, past the list. The focus
+  // goes to the title: it decides what the keys scroll, and a magnifier follows it.
+  useLayoutEffect(() => {
+    const list = box.current?.querySelector<HTMLElement>('.codex-nav');
+    const text = box.current?.querySelector<HTMLElement>('.codex-body');
+    const frame = box.current?.parentElement;
+    if (!list || !text || !frame) return;
+    if (opened.current) focusTitle(text.querySelector('h2'));
+    else {
+      opened.current = true;
+      // the Codex itself opens on its list; opened at a page (as after a film), the list shows which
+      if (!topic) return;
+      const lit = list.querySelector<HTMLElement>('.btn.primary');
+      if (lit) list.scrollTop = lit.offsetTop - list.offsetTop - list.clientHeight / 2;
+    }
+    text.scrollTop = 0;
+    frame.scrollTop = text.offsetTop - frame.offsetTop - 10;
+  }, [page]);
+  // from a page's title, Shift+Tab goes back to its place in the list
+  const back = (e: KeyboardEvent) => {
+    if (e.key !== 'Tab' || !e.shiftKey || (e.target as HTMLElement).tagName !== 'H2') return;
+    e.preventDefault();
+    box.current?.querySelector<HTMLElement>('.codex-nav .btn.primary')?.focus();
+  };
   // (the Twilight Interregnum's pages where it is offered, or in a game begun in it)
   const shown = PREVIEW || !!game.value?.settings.interregnum;
   const manual = MANUAL.filter((c) => !c.preview || shown);
@@ -80,7 +110,7 @@ export function CodexModal({ topic }: { topic?: string }) {
     <>
       <div class="eyebrow codex-group">{label}</div>
       {list.map((c) => (
-        <button key={c.id} class={`btn small ${c.id === cur ? 'primary' : 'ghost'}`} onClick={() => setCur(c.id)}>
+        <button key={c.id} class={`btn small ${c.id === cur ? 'primary' : 'ghost'}`} onClick={() => setPage({ id: c.id })}>
           {c.title}
         </button>
       ))}
@@ -88,12 +118,12 @@ export function CodexModal({ topic }: { topic?: string }) {
   );
   return (
     <ModalFrame title="Codex" eyebrow="How to play, and how the end of the universe works" icon="info">
-      <div class="codex">
+      <div ref={box} class="codex" onKeyDown={back}>
         <nav class="codex-nav">
           {group('How to play', manual)}
           {group('The science', codex)}
           <div class="eyebrow codex-group">Films</div>
-          <button class={`btn small ${cur === 'films' ? 'primary' : 'ghost'}`} onClick={() => setCur('films')}>
+          <button class={`btn small ${cur === 'films' ? 'primary' : 'ghost'}`} onClick={() => setPage({ id: 'films' })}>
             Films seen
           </button>
         </nav>

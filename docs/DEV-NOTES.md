@@ -45,7 +45,7 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
      try one in the browser, gunzip it and paste the JSON into Load / import → "Load from a save
      code".
    - Checks: `npm run check` (unit checks, about 15 s) and, with `vite preview` running,
-     `npm run check:browser -- http://localhost:4173/ --lanes=3` (browser checks: 83 since 7 Nov,
+     `npm run check:browser -- http://localhost:4173/ --lanes=3` (browser checks: 84 since 29 Dec,
      some 80 minutes one at a time, about 45 to 60 three at a time on four cores; unit checks: 118 since 7 Nov). Both must end with
      "ALL CHECKS PASSED". See Test hooks and scripts. The harness splits too: four
      `tools/sim.ts 75 … --from=0` (75, 150, 225) at once give 300 games in about 2.5 minutes.
@@ -401,6 +401,19 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   as it closes (`useFocusOnOpen`); the event and survey-report dialogs focus their titles. What
   had focus is taken at the first render: by the effect, the HUD is already inert and Chrome has
   taken focus from it. The main key handler ignores Enter on any control and under an event.
+- **Two scrollers in one window need the focus moved** (the Codex, 29 Dec): the keys scroll whatever
+  holds the focus, so with the list and the text scrolling apart, a page chosen in the list has to
+  take the focus to its title (`focusTitle`), or Page Down scrolls the list. `CodexModal`
+  (`Misc.tsx`) does both on each choice; its columns scroll apart from 761 px wide outside the
+  magnifier mode (`.modal-body:has(> .codex)`), and in one column the window's `scrollTop` is set by
+  `offsetTop` (the interface's own pixels at any size), not `scrollIntoView`, which can move clipped
+  parents. `.modal-body` keeps its own scroll, so a browser that laid the columns out otherwise would
+  scroll the whole window, as before.
+- **A check that only looks at a window stops the map's drawing** (`window.__stel.engine()?.stop()`):
+  every Playwright click waits for two frames, and one drawn in software takes 100 ms and more.
+  `browser/codex` clicked through 29 pages in three windows at once and had said nothing in 170 s;
+  without the drawing, and with the pages gone through inside the page, all of it takes 30 s. Preact
+  draws after the event, so read the page a moment after `click()`, not in the same step.
 - **A translated page** (`translateGuard.ts`, 9 Oct): once a `<font>` appears in `#ui` (Chrome's
   translation), `Text.prototype` `parentNode`, `nextSibling` and `data` and `Node.prototype`
   `insertBefore` and `removeChild` are patched to pair each text node with the `<font>` standing

@@ -449,6 +449,16 @@ html.kbd [tabindex='-1']:focus-visible { outline: none; }
 .codex-body.manual p { font-size: 15.5px; line-height: 1.55; max-width: 72ch; margin: 0 0 10px; }
 .codex-group { margin: 10px 0 4px; }
 .codex-group:first-child { margin-top: 0; }
+/* On a wide screen the list and the text scroll each on its own, so a page opens at its title and the
+   list stays where it was (CodexModal, Misc.tsx). In one column the window scrolls the two, and the
+   text is at least about as tall as the window, so that a short page's title can reach the top too. */
+@media (min-width: 761px) {
+  html:not(.lv) .modal-body:has(> .codex) { display: flex; flex-direction: column; padding: 0 0 0 18px; }
+  html:not(.lv) .codex { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  html:not(.lv) .codex-nav, html:not(.lv) .codex-body { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; padding: 14px 0 18px; }
+  html:not(.lv) .codex-nav > * { flex: none; }
+  html:not(.lv) .codex-body { padding-right: 18px; }
+}
 .codebox { width: 100%; min-height: 84px; resize: vertical; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--ink); font: 11px/1.4 var(--f-mono); padding: 8px; word-break: break-all; }
 .targeting { position: absolute; left: 50%; top: calc(140px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 8px; font-size: 14.5px; border-color: var(--neon); }
 .modal.event { overflow: hidden; }
@@ -462,6 +472,7 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
   .codex { grid-template-columns: 1fr; }
   .codex-nav { flex-direction: row; flex-wrap: wrap; }
   .codex-group { flex-basis: 100%; }
+  .codex-body { min-height: calc(calc(100vh / var(--z, 1)) - 90px); }
   .yields > div { font-size: 13.5px; gap: 3px; }
   .event-title { font-size: 24px; }
   .targeting { top: calc(104px + env(safe-area-inset-top, 0px)); }
@@ -928,6 +939,7 @@ html.lv .modal.event .modal-body { flex: none; overflow: visible; }
 html.lv .modal.event .event-art { flex: none; height: 110px !important; }
 html.lv .codex { grid-template-columns: 1fr; }
 html.lv .codex-nav { flex-direction: row; flex-wrap: wrap; }
+html.lv .codex-body { min-height: calc(calc(100vh / var(--z, 1)) - 90px); }
 
 /* messages beside the column's top, kept until closed (store.ts notify) */
 html.lv .toasts { top: 8px; bottom: auto; left: auto; right: calc(var(--lv-col, 0px) + 8px); transform: none; width: min(460px, calc(100% - 16px)); align-items: flex-end; flex-direction: column; }
