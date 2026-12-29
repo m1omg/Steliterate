@@ -5224,7 +5224,7 @@ reason.
   /next/ on 14 Nov as `7c2e3df`, script `index-BtiAGAlZ.js`; the main address keeps PR
   m1omg/Steliterate#60.
 
-## The vacuum's falls are defeats, and a new ending where its wall carries us: The Other Side (27 Dec; previews to the player first, then /next/ only)
+## The vacuum's falls are defeats, and a new ending where its wall carries us: The Other Side (27 Dec; at /next/ only since 29 Dec)
 
 The player (26 Dec): "vacuum bubble endings should be defeat, but also make a new ending where one
 seeds the new vacuum with the pattern of one civilization, preserving it in some form, if there
@@ -5331,4 +5331,6 @@ half was kept for later). A Work's card shows the turns left at what goes into i
 - **Validated:** tsc and the build clean (`index-C9hoXnJT.js`); the playtest; savecompat on its 11
   saves; all 118 unit checks; all 83 browser checks in three lanes (about 15 minutes in this
   container), `turn-slices` with the fix above; the harness as above. The four previews (1080p: The
-  Other Side in both cuts, the two defeats) were sent to the player on 27 Dec.
+  Other Side in both cuts, the two defeats) were sent to the player on 27 Dec. They said "Go for it",
+  and it went to /next/ on 29 Dec as `a52daf4`, the same script; `browser/vacuum` passes on the live
+  page too. The main address keeps PR m1omg/Steliterate#60.

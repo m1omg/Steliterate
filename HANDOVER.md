@@ -9,7 +9,7 @@ the entry point; the details are in the other notes, and every section says wher
 Keep it spoiler-light, like everything the player may read. The stranger minds and the endings
 are in `docs/spoilers/`, for you only: never repeat them to the player.
 
-## 0. Start here (27 Dec)
+## 0. Start here (29 Dec)
 
 ### Where things stand
 - **ONLY to /next (7 Nov, the player: "ok, to be clear, ONLY to /next"):** the work since 6 Nov
@@ -17,20 +17,22 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   m1omg/Steliterate#60 (`f85739f`, `index-CgxQ4W4K.js`); the work branch and `next` are ahead of
   it. A fix the player wants at the main address must be made on a branch from `main`, not
   merged from the work branch.
-- **At /next/** (`index-BtiAGAlZ.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
-  Nov), and the Dark Era's six (§3; at /next/ since 14 Nov).
-- **In flight: the vacuum's falls as defeats, and The Other Side** (§3, 27 Dec). It is on the work
-  branch, validated and pushed, **not at /next/ yet**: its four previews went to the player on 27
-  Dec, and it waits for their word on them. Then:
-  1. `git push origin claude/epic-wozniak-lyhulf:next`, never a PR into `main`;
-  2. check that `/next/` serves the build's `index-*.js` (and `main`'s address still its own);
-  3. write it down: here, CLAUDE.md ("ONLY to /next") and SESSION-NOTES.
+- **At /next/** (`index-C9hoXnJT.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
+  Nov), the Dark Era's six (§3; at /next/ since 14 Nov), and the vacuum's falls as defeats with The
+  Other Side (§3; at /next/ since 29 Dec).
+- **Nothing is in flight.** The work branch and `next` hold the same work. The next batch goes the
+  same way: previews of any film or music first, the player's word, then
+  `git push origin claude/epic-wozniak-lyhulf:next`, never a PR into `main`; check both addresses;
+  write it down here, in CLAUDE.md ("ONLY to /next") and in SESSION-NOTES.
 
-### The last thing done (26 and 27 Dec)
+### The last thing done (26 to 29 Dec)
 - The player asked for the vacuum's endings to be defeats and for a new ending "where one seeds the
   new vacuum with the pattern of one civilization". Three questions, then a plan, approved on 27
   Dec; built, tuned on the harness and validated the same day (§3; CHANGELOG, "The vacuum's falls
-  are defeats"; SESSION-NOTES, "Then (26 and 27 Dec)").
+  are defeats"; SESSION-NOTES, "Then (26 to 29 Dec)").
+- Its four previews went to them on 27 Dec. They said "Go for it", and it went to `next` on 29 Dec as
+  `a52daf4`; the main address kept PR m1omg/Steliterate#60. The live files are the tested build's,
+  byte for byte, and `browser/vacuum` passes on the live page (DEV-NOTES, "Commit and go live").
 - They also asked for the ideas and the Slovak glossary: told (§6, 1 and 7), no pick yet.
 
 ### Before it (6 to 14 Nov)
@@ -102,8 +104,8 @@ last.
   |---|---|---|---|
   | Address | https://m1omg.github.io/Steliterate/ | https://m1omg.github.io/Steliterate/next/ | https://m1omg.github.io/Steliterate/archive/2026-10-27/ (and `/archive/2026-10-13/`) |
   | Branch | `main` | `next`, a copy of `claude/epic-wozniak-lyhulf` | `public/archive/` in the build, never edited |
-  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, and the Dark Era's six, `7c2e3df` (14 Nov); the Interregnum offered | `0279db1` (PR #45), and `4aaaa2a` (13 Oct) |
-  | Live script | `index-CgxQ4W4K.js` | `index-BtiAGAlZ.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
+  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), and the vacuum's falls as defeats with The Other Side, `a52daf4` (29 Dec); the Interregnum offered | `0279db1` (PR #45), and `4aaaa2a` (13 Oct) |
+  | Live script | `index-CgxQ4W4K.js` | `index-C9hoXnJT.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
   | Saves | `steliterate2.` keys (their own; slots' data in IndexedDB `steliterate2` since 1 Nov) | the same | `steliterate.` keys |
 
 ## 2. Read in this order
@@ -429,9 +431,10 @@ has the figures for each.
   `7c2e3df`, script `index-BtiAGAlZ.js`; CHANGELOG, "The Dark Era's six". Checks: `unit/vacuum`,
   `unit/dark-fluctuations`, `unit/szilard`, `browser/vacuum`, `browser/cloud-film`.
 
-- **The vacuum's falls are defeats, and The Other Side** (27 Dec; on the work branch, to /next/ after
-  the player's word): "vacuum bubble endings should be defeat, but also make a new ending where one
-  seeds the new vacuum with the pattern of one civilization, preserving it in some form".
+- **The vacuum's falls are defeats, and The Other Side** (27 Dec; at /next/ only since 29 Dec, after
+  its four previews: "Go for it"): "vacuum bubble endings should be defeat, but also make a new
+  ending where one seeds the new vacuum with the pattern of one civilization, preserving it in some
+  form".
   - The True Vacuum and The Final State are defeats, in older finished games too (their saves
     untouched: `outcomeKind`).
   - Only where the vacuum is known to fall: *Reading the Wall* (Black Hole Age, 1,000 insight), then
@@ -442,12 +445,13 @@ has the figures for each.
     title is red.
   - Stable, Harsh and games begun in the Interregnum play line for line as before. Metastable 113 /
     113, Landscape 110 / 110, Unknown 134 / 89 of 300.
-  - Checks: `unit/vacuum`, `browser/vacuum`, `browser/films`. DESIGN has the physics' sources.
+  - At /next/ as `a52daf4`, script `index-C9hoXnJT.js`. Checks: `unit/vacuum`, `browser/vacuum`,
+    `browser/films`. DESIGN has the physics' sources.
 
 ## 4. Baselines (27 Dec)
 
 These are from the last validation of a rule change, the vacuum's falls as defeats and The Other
-Side (27 Dec; on the work branch).
+Side (27 Dec; at /next/ since 29 Dec).
 
 | | The game |
 |---|---|
@@ -523,7 +527,10 @@ Start none of these without their word.
    - The container has no Firefox; software-drawn Chromium stands in for it.
    - The player said Firefox ran the films "very slow". That was before the fixes of 15 Oct;
      how they play there now is not known.
-4. **Offers with no answer** (12 and 13 Oct, and the audit of 31 Oct):
+4. **Offers with no answer** (12 and 13 Oct, the audit of 31 Oct, and 29 Dec):
+   - the Codex opens a page low in its list partway down the text, its title out of sight (seen 29
+     Dec, at both addresses): the list and the text share one scroller, and choosing a page never
+     takes it back up (`Misc.tsx`). A small fix;
    - pulsar beams in line with real pulsars, or a stated bend;
    - Burst Catchers in neighbouring systems banking a share of a burst at η 68;
    - a rogue world's Coldminds at the dark-sky half upkeep;

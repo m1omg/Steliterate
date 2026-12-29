@@ -232,7 +232,7 @@ clone, with none of this session's scratch files, uploads or memory: everything 
       `next` on 14 Nov (`7c2e3df`, live script `index-BtiAGAlZ.js`); `main` stays at PR
       m1omg/Steliterate#60. The vacuum's endings counted as Endurance, as planned; Defeat instead,
       offered on 7 Nov, was taken up on 26 Dec (below).
-  - Then (26 and 27 Dec): "1. vacuum bubble endings should be defeat, but also make a new ending where
+  - Then (26 to 29 Dec): "1. vacuum bubble endings should be defeat, but also make a new ending where
     one seeds the new vacuum with the pattern of one civilization, preserving it in some form, if
     there isn't such an ending already 2. Please remind me of the ideas, and also let me know if the
     Slovak glossary is still present in the repository."
@@ -252,6 +252,9 @@ clone, with none of this session's scratch files, uploads or memory: everything 
       threads"), none part of it; and the glossary was never in this repository, only the plan for
       one (10 Oct). Cosmogenesis Neo, another of their repositories, has an EN/SK switch whose terms
       could start ours; I have not looked in it.
+    - at /next/: the four previews went to the player on 27 Dec (The Other Side in both cuts, the two
+      defeats). They said "Go for it", and it went to `next` on 29 Dec (`a52daf4`, live script
+      `index-C9hoXnJT.js`); `main` stays at PR m1omg/Steliterate#60. No pick among the three ideas.
   - **The audit of 31 Oct** (the player: "check for other unimplemented things too"), against the
     plans and these notes, each checked in the code:
     - planned and approved, not built: the Lancer and the Penrose Corsair ("deferred, not dropped",

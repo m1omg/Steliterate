@@ -53,10 +53,11 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
    - Commit with the attribution lines and `git push -u origin <the session's work branch>`.
    - Open a PR from that branch into `main` and merge it with a merge commit (never squash or
      rebase).
-   - The Pages workflow (`.github/workflows/pages.yml`) builds and force-pushes `dist/` to
-     `gh-pages`. It runs on every push to `main` or `claude/lucid-newton-30cbpk`.
-   - Leave `claude/lucid-newton-30cbpk` alone. It stays at `fc6c59a`, behind `main`, and pushing
-     anything older than `main` to it would put that older build live.
+   - The Pages workflow (`.github/workflows/pages.yml`) runs on every push to `main` or `next`. It
+     builds both, `main` at the root and `next` at `/next/`, and force-pushes them to `gh-pages`.
+   - Leave `claude/lucid-newton-30cbpk` alone. It stays at `fc6c59a`, behind `main`, with an older
+     copy of the workflow: a push to it would put its older build live at the root and take `/next/`
+     away.
    - Then check that the Pages run succeeded, and that the live page loads the new script (a
      minute or two after the run). The second command must print the same name as
      `ls dist/assets`:
@@ -64,6 +65,8 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
      gh api "repos/m1omg/Steliterate/actions/runs?branch=main&per_page=3"
      curl -s https://m1omg.github.io/Steliterate/ | grep -o 'index-[^"]*\.js'
      ```
+     A browser check runs on the live page too, given its address in place of the local one:
+     `node tools/checks/browser/vacuum.cjs https://m1omg.github.io/Steliterate/next/ <dir>`.
    - Once merged, a follow-up batch starts again from `main` on the work branch
      (`git fetch origin main && git checkout -B <branch> origin/main`): a merged PR is finished,
      and takes no new commits.
@@ -2202,7 +2205,8 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
     `reading_the_wall` only when the Aeon Seed can still be done. Without them it began the Writing
     and took the twenty-turn Long Sleep the same turn.
   - With nothing studied a Work gets all our insight (`researchAndWorks`): the Research window's
-    Pause research button, its eyebrow, the prompt's and the HUD's tips say so (`IDLE_STUDY`).
+    Pause research button, its eyebrow, the prompt's and the HUD's tips say so. With no Work under
+    way either, half of it is kept for later (`IDLE_STUDY`).
 - **What the late Dark Era's noise makes** (7 Nov): `src/game/sim/fluctuations.ts`.
   `echoesOfThePast` and `mindsOutOfNothing` (the player's, as the turn passes each date: `ECHO_DATES`,
   `MINDS_FROM` 50, `MANY_MINDS_FROM` 52, events `echo_voice`/`page`/`sky`/`lost`,

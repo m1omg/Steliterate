@@ -72,11 +72,10 @@ synthwave for those two films (a drum machine, chords on the bar, a rolling synt
 echo) and the Long Dusk's film at the Last Gas in a game begun in the Interregnum (4 Nov).
 **ONLY to /next (7 Nov, the player: "ok, to be clear, ONLY to /next"):** the work since then goes to
 `next` alone, with no PR into `main`, until the player says otherwise: the Twilight Interregnum paced
-as the Long Dusk (`76a35e7`, at /next/ on 7 Nov), and the Dark Era's six that follow it (`7c2e3df`,
-at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."). Then the vacuum's falls
-as defeats and a new ending, The Other Side (27 Dec): on the work branch, its four previews sent, to
-`next` only after the player's word on them. A fix wanted at the main address is made on a branch
-from `main`.
+as the Long Dusk (`76a35e7`, at /next/ on 7 Nov), the Dark Era's six that follow it (`7c2e3df`,
+at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."), and the vacuum's falls
+as defeats with a new ending, The Other Side (`a52daf4`, at /next/ on 29 Dec, after its four
+previews: "Go for it"). A fix wanted at the main address is made on a branch from `main`.
 The player asked me to open and merge these myself, every time, once a batch is
 validated ("Always. You merge pls.", 9 Oct). The old live branch stays behind `main`: never push
 an older commit to it, as Pages builds it too and would put the older build live.
@@ -96,7 +95,7 @@ them.
 A new session, or the player's other account (since 9 Oct), starts with `HANDOVER.md` (rewritten
 16 Oct, refreshed 2 Nov at the player's word: "update the HANDOVER.md for another handover"):
 where things stand, the first steps, what to read in which order, the player, what waits on them
-and the traps. **Its section 0 (2 Nov) comes first;** its section 3 lists every batch since 16 Oct.
+and the traps. **Its section 0 (29 Dec) comes first;** its section 3 lists every batch since 16 Oct.
 Then "Picking up" in `docs/SESSION-NOTES.md`: what is live, the first steps, the last
 validation's numbers, and the open threads in full.
 
@@ -218,7 +217,7 @@ Long Dusk (7 Nov, at /next/ only): begun in the Dusk the same in all 300; begun 
 by default): 181 / 69 / 102, 5 of 300 ending differently; Harsh 151 / 29 / 92; begun in the
 Interregnum 199 / 122 / 120, 291 reaching the Dusk; `--vacuum=higgs` 222 / 64 (158 of them "The True
 Vacuum"), `--vacuum=landscape` 186 / 69 (117 "The Final State"), `--vacuum=unknown` 200 / 67. The
-vacuum's falls as defeats, and The Other Side (27 Dec; to /next/ after the player's word): Stable,
+vacuum's falls as defeats, and The Other Side (27 Dec, at /next/ only since 29 Dec): Stable,
 Harsh and begun in the Interregnum the same, line for line; `--vacuum=higgs` 113 / 113 (67 The Aeon
 Seed, 46 The Other Side), `--vacuum=landscape` 110 / 110 (67, 34, and 9 The Long Thought),
 `--vacuum=unknown` 134 / 89.
