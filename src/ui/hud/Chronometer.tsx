@@ -93,7 +93,7 @@ export function Chronometer({ s, nextYears }: { s: GameState; nextYears: number 
       >
         <span class="cl-turn">Turn {s.turn}</span>
         <span class="cl-span">
-          this turn {short(s.turnLength)} · next {short(nextYears)}
+          <span>this turn {short(s.turnLength)}</span> · <span>next {short(nextYears)}</span>
         </span>
         {fc > 0 && (
           <span class="cl-fc">
@@ -146,27 +146,30 @@ export function Chronometer({ s, nextYears }: { s: GameState; nextYears: number 
           {pins.map((p) => (
             <path key={p.f.uid} d={`M ${p.x * 1000} 36 l 4 8 h -8 z`} fill={SEV_COLOR[p.f.severity]} />
           ))}
-          <line x1={now * 1000} x2={now * 1000} y1={4} y2={42} stroke="var(--neon)" stroke-width={2} vector-effect="non-scaling-stroke" />
+          {/* (from under the ages' names, which it struck through) */}
+          <line x1={now * 1000} x2={now * 1000} y1={13} y2={42} stroke="var(--neon)" stroke-width={2} vector-effect="non-scaling-stroke" />
         </svg>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           {!deep &&
             erasOf(inter).map((e) => (
-              <div key={e.id} class="eyebrow" style={{ position: 'absolute', left: `${band[e.id][0] * 100}%`, top: '-2px', fontSize: '11px', color: e.id === s.era ? 'var(--accent-soft)' : undefined }}>
-                {e.numeral} {e.science.replace(' Era', '')}
+              <div key={e.id} class="eyebrow era-tag" style={{ left: `${band[e.id][0] * 100}%`, width: `${(band[e.id][1] - band[e.id][0]) * 100}%`, color: e.id === s.era ? 'var(--accent-soft)' : undefined }}>
+                <span>{e.numeral}</span> <span>{e.science.replace(' Era', '')}</span>
               </div>
             ))}
           {!deep && unsure && (
             <div
-              class="eyebrow"
+              class="eyebrow era-tag"
               data-tip="Where the Degenerate Age ends depends on what becomes of matter, which no one knows yet: near η 30 if it is stable, η 39 if protons decay, η 68 if space itself slowly unmakes it. The Proton Question would tell us; the neutron stars will, near η 30."
-              style={{ position: 'absolute', left: `${unsure[0] * 100}%`, top: '-2px', fontSize: '11px', pointerEvents: 'auto', cursor: 'help' }}
+              style={{ left: `${unsure[0] * 100}%`, width: `${(unsure[1] - unsure[0]) * 100}%`, pointerEvents: 'auto', cursor: 'help' }}
             >
-              II → III ?
+              <span>II → III ?</span>
             </div>
           )}
           {deep && (
-            <div class="eyebrow" style={{ position: 'absolute', left: '0', top: '-2px', fontSize: '11px' }}>
-              I–III · deep time: log₁₀ <span class="greek">η</span> →
+            <div class="eyebrow era-tag" style={{ left: '0', width: '100%' }}>
+              <span>
+                I–III · deep time: log₁₀ <span class="greek">η</span> →
+              </span>
             </div>
           )}
         </div>

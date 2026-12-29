@@ -1,13 +1,13 @@
 import { STRUCTURES, aroundTheStar, structureLabel, type StructureDef } from '../data/structures';
 import { formatYears } from '../eras';
-import { bodyClimate, fallsInAt, boilingAway, hawkingLight, insolation, lampsOver, sourceLight, sunGone, turnsToFreeze } from '../physics';
+import { bodyClimate, fallsInAt, boilingAway, gfeMatter, hawkingLight, insolation, lampsOver, sourceLight, sunGone, turnsToFreeze } from '../physics';
 import type { Body, GameState, ThreadId } from '../types';
 import { turnStep } from './flare';
 import { naturalKinRoom } from './fleets';
 import { habitabilityOf } from './terraform';
 import { eraIndex, hasTech } from './util';
 import { ageReached, calendarEra } from '../fate';
-import { lateYield } from './economy';
+import { lateYield, lightGathered } from './economy';
 
 // What a world is worth to each kind of mind, for choosing where to settle. Kin need livable
 // ground; Echoes (and the Chorus) need power for their substrate; the Lattice needs matter to
@@ -43,7 +43,10 @@ export function powerParts(state: GameState, b: Body): { label: string; e: numbe
   const sys = state.systems[b.systemId];
   const p = sys.primary;
   const L = turnStep(state, 0).turnLength;
-  const light = b.rogue ? 0 : sourceLight(state, sys, state.years, isFinite(L) ? L : 0).light;
+  const source = sourceLight(state, sys, state.years, isFinite(L) ? L : 0);
+  const light = b.rogue ? 0 : source.light;
+  // (what collectors make of it: our Halo Siphons and our restraint count, as in the economy)
+  const gathered = b.rogue ? 0 : lightGathered(state, source);
   const hole = (p.kind === 'black_hole' || p.kind === 'smbh') && !b.rogue;
   const fed = Math.max(Math.min(1.5, light), b.coreHeat * 0.8, hole && eraIndex(calendarEra(state)) >= 1 ? 1 : 0);
   const late = lateYield(state);
@@ -54,7 +57,7 @@ export function powerParts(state: GameState, b: Body): { label: string; e: numbe
     let e = 0;
     switch (d.energy.mode) {
       case 'light':
-        e = a * light * (d.id === 'solar_array' ? insolation(state, b) : 1);
+        e = a * gathered * (d.id === 'solar_array' ? insolation(state, b) : 1);
         break;
       case 'geo':
         e = a * b.coreHeat;
@@ -84,13 +87,12 @@ export function powerAt(state: GameState, b: Body): number {
 /** Matter a settlement here could raise in a turn at the Tide: mines, skimmers and lifters. */
 export function matterAt(state: GameState, b: Body): number {
   if (b.dissolved) return 0;
-  const gfe = 0.4 + 0.6 * state.gfe;
   let m = 0;
   for (const d of STRUCTURES) {
     if (!(d.matterYield || d.hydrogenYield || d.lift) || !buildableAt(state, b, d)) continue;
     m += ((d.matterYield ?? 0) * b.richness + (d.hydrogenYield ?? 0) * b.hydrogen + (d.lift ?? 0)) * d.max;
   }
-  return m * gfe * lateYield(state);
+  return m * gfeMatter(state.gfe) * lateYield(state);
 }
 
 /**

@@ -17,22 +17,26 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   m1omg/Steliterate#60 (`f85739f`, `index-CgxQ4W4K.js`); the work branch and `next` are ahead of
   it. A fix the player wants at the main address must be made on a branch from `main`, not
   merged from the work branch.
-- **At /next/** (`index-BBfVrCG4.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
+- **At /next/** (`index-CELE2Ahc.js`): the Twilight Interregnum paced as the Long Dusk (§3, 7
   Nov), the Dark Era's six (§3; at /next/ since 14 Nov), the vacuum's falls as defeats with The
-  Other Side (§3; at /next/ since 29 Dec), and every Codex page opening at its title (§3; the same
-  day).
+  Other Side (§3; at /next/ since 29 Dec), every Codex page opening at its title (§3; the same
+  day), and every fault on the list (§3; the same day).
 - **Nothing is in flight.** The work branch and `next` hold the same work. The next batch goes the
   same way: previews of any film or music first, the player's word, then
   `git push origin claude/epic-wozniak-lyhulf:next`, never a PR into `main`; check both addresses;
   write it down here, in CLAUDE.md ("ONLY to /next") and in SESSION-NOTES.
 
 ### The last thing done (29 Dec)
-- "Yes, fix the Codex": every page opens at its title now, on wide screens, phones and in the
-  magnifier mode (§3; CHANGELOG, "Every Codex page opens at its title"). At /next/ as `c63ac26`;
-  `browser/codex` passes on the live page. The settlement panel has the same fault, told to them in
-  the plan and not taken up (§6, 4).
+- **"Fix all the faults stop asking me for every damn thing pls"**: every open fault in these notes,
+  and those met on the way, fixed in one batch (§3; CHANGELOG, "Every fault on the list"). At /next/
+  as `@@COMMIT@@`; `browser/panel-tops` and `browser/mobile` pass on the live page.
+- **Its second half is a rule from now on** (§5, "Asking"): a fault is fixed and told, not offered.
 
-### Before it (26 to 29 Dec)
+### Before it (29 Dec)
+- "Yes, fix the Codex": every page opens at its title now, on wide screens, phones and in the
+  magnifier mode (§3; CHANGELOG, "Every Codex page opens at its title"). At /next/ as `c63ac26`.
+
+### Before that (26 to 29 Dec)
 - The player asked for the vacuum's endings to be defeats and for a new ending "where one seeds the
   new vacuum with the pattern of one civilization". Three questions, then a plan, approved on 27
   Dec; built, tuned on the harness and validated the same day (§3; CHANGELOG, "The vacuum's falls
@@ -42,13 +46,13 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
   byte for byte, and `browser/vacuum` passes on the live page (DEV-NOTES, "Commit and go live").
 - They also asked for the ideas and the Slovak glossary: told (§6, 1 and 7), no pick yet.
 
-### Before that (6 to 14 Nov)
+### Earlier (6 to 14 Nov)
 - The Dark Era's six (§3; CHANGELOG, "The Dark Era's six"; SESSION-NOTES, "Then (6 and 7 Nov)").
   It was built and validated on 7 Nov, harness and all, after two fixes the validation found:
   `27628d7` makes Szilard Engines a deliberate choice, researched only when one would be lit;
   `c5851f8` removes a stray "???" from the research grid.
 - Its two films' previews (1080p) were sent on 7 Nov. The player saw and heard them and said "Go
-  for it." (13 Nov). It went to `next` on 14 Nov as `7c2e3df`, and the main address kept PR #60.
+  for it." (13 Nov). It went to `next` on 14 Nov as `7c2e3df`, and the main address kept PR m1omg/Steliterate#60.
 - Before it, the Twilight Interregnum paced as the Long Dusk (7 Nov, §3), the first work under
   "ONLY to /next".
 
@@ -83,7 +87,8 @@ the same way (`git push origin <branch>:next`).
 The rule is in CLAUDE.md, "Which browser checks" (2 Nov).
 
 ### What to do next
-Ask the player. §6 lists what is waiting on them.
+Wait for the player's word; §6 lists what is theirs to choose. A fault found meanwhile needs no word:
+fix it, ship it to /next/, and tell them in a line.
 
 ### Their usage
 It runs out at times (twice on 19 Oct); they pause and come back. Work in batches that end
@@ -111,8 +116,8 @@ last.
   |---|---|---|---|
   | Address | https://m1omg.github.io/Steliterate/ | https://m1omg.github.io/Steliterate/next/ | https://m1omg.github.io/Steliterate/archive/2026-10-27/ (and `/archive/2026-10-13/`) |
   | Branch | `main` | `next`, a copy of `claude/epic-wozniak-lyhulf` | `public/archive/` in the build, never edited |
-  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), the vacuum's falls as defeats with The Other Side, `a52daf4`, and the Codex's pages, `c63ac26` (both 29 Dec); the Interregnum offered | `0279db1` (PR #45), and `4aaaa2a` (13 Oct) |
-  | Live script | `index-CgxQ4W4K.js` | `index-BBfVrCG4.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
+  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), the vacuum's falls as defeats with The Other Side, `a52daf4`, the Codex's pages, `c63ac26`, and every fault on the list, `@@COMMIT@@` (all 29 Dec); the Interregnum offered | `0279db1` (PR m1omg/Steliterate#45), and `4aaaa2a` (13 Oct) |
+  | Live script | `index-CgxQ4W4K.js` | `index-CELE2Ahc.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
   | Saves | `steliterate2.` keys (their own; slots' data in IndexedDB `steliterate2` since 1 Nov) | the same | `steliterate.` keys |
 
 ## 2. Read in this order
@@ -463,27 +468,59 @@ has the figures for each.
   /next/ as `c63ac26`, script `index-BBfVrCG4.js`; check `browser/codex`; DEV-NOTES, Gotchas ("Two
   scrollers").
 
-## 4. Baselines (27 Dec)
+- **Every fault on the list** (29 Dec; at /next/ only: "Fix all the faults stop asking me for every
+  damn thing pls"): what the notes had gathered as offers and open faults since 11 Oct, and what
+  turned up on the way.
+  - *Interface:* the side panel, an event after another and the Systems window's W open at their top;
+    a "Really?" asked at one settlement is never standing open at the next; the keyboard's focus
+    goes on from panel to panel; the map's buttons say what the map shows, a system lost while we
+    look into it too; on phones the rail's names, the turn line and the pace button are never cut
+    (320 to 430 px), and the thermal view's key shows.
+  - *Laptops, tablets, a big interface size:* the HUD's parts lay over each other in a window narrower
+    than it was laid out for (a panel over the end of the resource bar at 1440 px, the view buttons
+    over End Turn on a tablet held upright). They give way by measure now (`src/ui/hud/fit.ts`), the
+    prompts, the guide and the messages keep to the map, and one thing asks at a time: a ship's prompt
+    lay over the banner of the destination it had just asked for. DEV-NOTES, Gotchas ("The HUD is
+    fitted to the window by measure").
+  - *Films* sharpen again once a slow device catches up (`sharpness.ts`).
+  - *The galaxy ages by the years:* its evaporation, the Great Decay, the new stars with their
+    supernovae, and an overdriven Hearth went by the turn, so the pace chose the galaxy's fate (at
+    Quick ×10 97 systems in a hundred cast out and nine lost to supernovae, at Slow ×10 none; now
+    about 46 and one at every pace). `goneMeanwhile` and `share` in `physics.ts`; DEV-NOTES, Gotchas.
+  - *Rules:* a stranger mind's message waits for its answer and a neighbour's says until when; cold
+    thinking at half upkeep on a world flung loose; the embers' restraint only on dark matter's
+    light; the Last Star wakes the neighbours who sleep until a new star.
+  - *Words:* what the free energy's fall takes; and the bends DESIGN lists that neither the Codex nor
+    the Manual stated are in the Codex now.
+  - *Balance:* Standard 202 / 74 / 102 (181 / 69 / 102 before). On 300 more seeds 202 / 65, the old
+    rules 205 / 67: over the 600, 404 survive where 386 did, the edge of chance; half the rise is in
+    the stable fate (68 of 164, 59 before). The rest in §4.
+  - At /next/ as `@@COMMIT@@`, script `index-CELE2Ahc.js`. Checks: `unit/by-the-years`, `unit/answers-wait`,
+    `unit/free-energy`, `unit/film-sharpness`, `browser/panel-tops`, `browser/lost-star`,
+    `browser/hud-fit`, `browser/mobile`.
 
-These are from the last validation of a rule change, the vacuum's falls as defeats and The Other
-Side (27 Dec; at /next/ since 29 Dec).
+## 4. Baselines (29 Dec)
+
+These are from the last validation of a rule change, every fault on the list (29 Dec; at /next/).
 
 | | The game |
 |---|---|
 | tsc, build | clean |
 | Playtest | passes (30/144 Hz parity) |
 | savecompat | 11 saves (the player's turn-52 flare save among them) |
-| Unit checks | 118 |
-| Browser checks | 84 (83 at the last full run, in three lanes; `codex` since 29 Dec) |
-| 300 games (survive / victories / Degenerate Age turns) | 181 / 69 / 102 |
-| By fate | decay 108 / 148, stable 29 / 81, curvature 44 / 71 |
-| 300 at Harsh | 151 / 29 / 92 |
-| 300 begun in the Interregnum | 199 / 122 / 120, 291 of them reaching the Dusk |
-| 300 by vacuum (`--vacuum=`) | Metastable 113 / 113, landscape 110 / 110, Unknown 134 / 89 (222 / 64, 186 / 69 and 200 / 67 while the falls counted as Endurance) |
+| Unit checks | 122 |
+| Browser checks | 87, in three lanes |
+| 300 games (survive / victories / Degenerate Age turns) | 202 / 74 / 102 (before the batch 181 / 69 / 102) |
+| By fate | decay 114 of 148, stable 36 of 81, curvature 52 of 71 survive (108, 29, 44 before) |
+| 300 at Harsh | 160 / 41 / 92 (151 / 29 / 92 before) |
+| 300 begun in the Interregnum | 201 / 126 / 121, 291 reaching the Dusk (199 / 122 / 120 and 291 before) |
+| 300 by vacuum (`--vacuum=`) | `higgs` 113 / 113 (61 The Aeon Seed, 52 The Other Side), `landscape` 110 / 110 (61, 37, and 12 The Long Thought), `unknown` 144 / 96 (113 / 113, 110 / 110, 134 / 89 before) |
 | 900 games | 444 / 160 / 70 (15 Oct, not run since) |
 
 - **Noise:** with real neighbours, two runs of the same rules can differ by 32 survivors and 37
-  victories in 900. Measure a reshuffle before calling a change of that size a cost.
+  victories in 900. Measure a reshuffle before calling a change of that size a cost. The seeds
+  matter as much: under the same rules (27 Dec's) 181 of seeds 0 to 299 survive, and 205 of 300 to
+  599 (`--from=300`). Compare the same seeds, and play the second 300 before calling a rise real.
 - **The old game, frozen,** is no longer validated. Its last harness run was 228 / 78 / 113 of 300
   (26 Oct).
 - The full history is in CLAUDE.md and in DEV-NOTES, "Balance reference".
@@ -500,7 +537,8 @@ The full picture is in SESSION-NOTES, "How the player likes to work".
   - They upload their own saves when something is wrong. "Retrospectively too" means the fix must
     reach games already begun.
 - **Physics questions** want the mechanism, the numbers and the dates, and every place the game
-  bends physics, said plainly. Offer a fix for a bend; don't make one unasked.
+  bends physics, said plainly. A bend the Codex does not state is a fault: state it. Changing the
+  bend itself is theirs to choose.
 - **Spoiler-light.** Never spoil the Lattice's story or ending, or the stranger minds. Say nothing
   about an age they have not reached, unless they ask.
 - **Saves and seeds are sacred:**
@@ -510,8 +548,15 @@ The full picture is in SESSION-NOTES, "How the player likes to work".
 - **Discuss first** before a Lattice rework, deeper diplomacy, or other civilizations beyond what
   was asked. The Unlit's quest line stays word for word: extend it, never reduce it.
 - **"Always. You merge pls."** Once a batch is validated, open the PR into `main` and merge it
-  yourself, with a merge commit. Since the switch, every batch comes from the work branch.
+  yourself, with a merge commit. Since the switch, every batch comes from the work branch. (Since 7
+  Nov, ONLY to /next.)
 - **Asking.**
+  - **A fault is fixed, not offered** (29 Dec: "Fix all the faults stop asking me for every damn thing
+    pls"): something that does not do what it says, or a small thing plainly wrong. Fix it in the
+    batch at hand, with a check, ship it to /next/, and say so afterwards in a line. No "shall I?",
+    and no list of offers at the end of a message.
+  - Still theirs: new features, a change of the balance or the design, what a film or a track is
+    like (previews first), the discuss-first list, and going to the main address.
   - For a real choice, ask with options. Mark one "(Recommended)", and give each a one-line
     consequence.
   - They answer quickly, often adding a condition in their own words: honour it exactly.
@@ -542,27 +587,16 @@ Start none of these without their word.
    - The container has no Firefox; software-drawn Chromium stands in for it.
    - The player said Firefox ran the films "very slow". That was before the fixes of 15 Oct;
      how they play there now is not known.
-4. **Offers with no answer** (12 and 13 Oct, the audit of 31 Oct, and 29 Dec):
-   - the settlement panel's two tabs share a scroller, as the Codex's list and text did: scrolled
-     down in Build, Overview opens near its end (400 of 461 px; `ColonyPanel` in `Drawer.tsx`; seen 29
-     Dec, at both addresses). A small fix, offered with the Codex's plan;
-   - pulsar beams in line with real pulsars, or a stated bend;
-   - Burst Catchers in neighbouring systems banking a share of a burst at η 68;
-   - a rogue world's Coldminds at the dark-sky half upkeep;
-   - the two rogue-world bends, stated in the Codex or changed: close passes 25 times slower, and
-     evaporation casting out about half;
-   - the neighbours' new-star rules and the Last Star.
+4. (The faults once offered here, from 12 and 13 Oct, the audit of 31 Oct and the Codex's plan, were
+   all fixed on 29 Dec: §3.)
 5. **Planned and approved, not built** (the audit of 31 Oct):
    - the Lancer and the Penrose Corsair ("deferred, not dropped");
    - a slow-crossfade version of the films for players who ask for reduced motion.
 
    **Offered for later:** a battle fought by hand, focus fire on a chosen ship, and a retreat
    threshold in a tactic.
-6. **Left as they are by the project check** (15 Oct), each the player's choice:
-   - A slow device steps a film's resolution down and never back up. A slow first few seconds can
-     leave the whole film at half resolution.
-   - A build tool, `source-map-js`, has a reported flaw (a slow parse of a hostile source map). It
-     is used only to build and never shipped, and nothing here reads one.
+6. (What the project check of 15 Oct left, a film's resolution that never came back up and a build
+   tool's reported flaw, was fixed on 29 Dec too.)
 7. **A Slovak translation of our own.** Planned on 10 Oct, not started. The plan:
    - a glossary first;
    - side-by-side review sheets;
@@ -576,10 +610,8 @@ Start none of these without their word.
    it goes in.
 9. **The friend's word on the magnifier mode** (`?lowvision`). Not built: read-aloud, moving the
    camera from the keyboard, and reduced motion for camera flights.
-10. **From 11 Oct, each to raise:**
-    - the autoplayer researches Halo Siphons and never shuts them;
-    - ember restraint at a halo dwarf;
-    - only the Unlit's messages wait.
+10. (The three things to raise from 11 Oct, about Halo Siphons, the embers' restraint and messages
+    that lapse, were fixed on 29 Dec.)
 11. **A Godot proposal** (26 Oct, from another session): `GODOT PROPOSAL 1.MD` on
     `claude/vibrant-edison-svhjtd`.
     - It proposes the game as a desktop game in Godot, with better graphics.
@@ -589,7 +621,6 @@ Start none of these without their word.
     - a Lattice rework;
     - deeper diplomacy;
     - tidal locking by locking time;
-    - the flare's step at `blueAt`;
     - the helium stars' single set of numbers;
     - collectors after the Stelliferous era.
 

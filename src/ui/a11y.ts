@@ -90,6 +90,18 @@ export function useWholeScroll(ref: Ref, head: string, body: string): boolean {
 }
 
 /**
+ * Opens a panel or a window at its top whenever one of `keys` changes: another settlement chosen,
+ * the next event. The component is the same for the one and the next, so its scroller stayed where
+ * the last had been left, and the new one opened partway down (29 Dec).
+ */
+export function useOpenAtTop(ref: Ref, body: string, keys: unknown[]) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    for (const x of [el, el?.querySelector(body)]) if (x) x.scrollTop = 0;
+  }, keys);
+}
+
+/**
  * A window takes focus as it opens, on its title (so a stray Enter presses nothing in it), and
  * gives it back as it closes. A screen magnifier follows focus, so the window comes into view.
  */

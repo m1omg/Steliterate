@@ -20,6 +20,12 @@ export interface EngineEvents {
   onEnterSystem: (systemId: string) => void;
   /** Zoomed out past the edge of a system: back to the galaxy. */
   onLeaveSystem?: () => void;
+  /**
+   * What the view shows now, the galaxy or the inside of a system, whoever asked for it: the engine
+   * goes back to the galaxy by itself when the system looked into is lost, and until 29 Dec the
+   * buttons went on saying "System", with no way into the next star from its panel.
+   */
+  onView?: (v: ViewKind) => void;
   /** The camera started or stopped following a world or a fleet. */
   onFollow?: (f: Followed | null) => void;
   /** The player started to turn, pan or zoom the view by hand. */
@@ -318,6 +324,14 @@ export class Engine {
 
   showSystem(systemId: string, focusBodyId?: string) {
     if (!this.state) return;
+    // a system the galaxy has lost has no inside (a battle's report or its own panel may still name
+    // it): the galaxy, where it was
+    const sys = this.state.systems[systemId];
+    if (!sys || sys.gone) {
+      this.showGalaxy(systemId);
+      if (this.view === 'galaxy') this.events.onView?.('galaxy');
+      return;
+    }
     const go = () => {
       if (this.view === 'galaxy') {
         // (entered by zooming in: come back a little further out, to see the neighbourhood)
@@ -325,6 +339,7 @@ export class Engine {
       }
       this.leavePush = 0;
       this.view = 'system';
+      this.events.onView?.('system');
       this.system.build(this.state!, systemId);
       this.post.setScene(this.systemScene, this.camera);
       this.rig.minDistance = 4;
@@ -416,6 +431,7 @@ export class Engine {
       const from = this.system.systemId;
       this.system.stopReveal('drop');
       this.view = 'galaxy';
+      this.events.onView?.('galaxy');
       this.post.setScene(this.galaxyScene, this.camera);
       this.rig.minDistance = 6;
       this.rig.maxDistance = 9000;
@@ -427,6 +443,9 @@ export class Engine {
       if (at) this.focusGalaxyOn(at, distance ?? this.galaxyCam.distance, true);
     };
     if (this.view === 'galaxy') {
+      // (a system asked for, and taken back before the view had faded over to it)
+      this.pendingSwitch = this.revealNext = null;
+      this.fadeTarget = 0;
       if (focusId) this.focusGalaxyOn(focusId, distance ?? this.rig.goalDistance, instant);
       return;
     }

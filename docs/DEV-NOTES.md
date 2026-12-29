@@ -45,8 +45,9 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
      try one in the browser, gunzip it and paste the JSON into Load / import → "Load from a save
      code".
    - Checks: `npm run check` (unit checks, about 15 s) and, with `vite preview` running,
-     `npm run check:browser -- http://localhost:4173/ --lanes=3` (browser checks: 84 since 29 Dec,
-     some 80 minutes one at a time, about 45 to 60 three at a time on four cores; unit checks: 118 since 7 Nov). Both must end with
+     `npm run check:browser -- http://localhost:4173/ --lanes=3` (browser checks: 87 since 29 Dec,
+     some 80 minutes one at a time, about 45 to 60 three at a time on four cores, 15 on a fast
+     container; unit checks: 122 since 29 Dec, a minute there). Both must end with
      "ALL CHECKS PASSED". See Test hooks and scripts. The harness splits too: four
      `tools/sim.ts 75 … --from=0` (75, 150, 225) at once give 300 games in about 2.5 minutes.
 3. **Commit and go live:**
@@ -409,6 +410,51 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   `offsetTop` (the interface's own pixels at any size), not `scrollIntoView`, which can move clipped
   parents. `.modal-body` keeps its own scroll, so a browser that laid the columns out otherwise would
   scroll the whole window, as before.
+- **One component shows many things, so what it keeps carries over** (29 Dec): the side panel, the
+  event dialog and the Systems window are the same component for one settlement, event or tab and
+  the next, and with them their scroller, an armed "Really?" and any other `useState`.
+  - `useOpenAtTop(ref, body, keys)` (`a11y.ts`) puts the scroller (the box itself where it scrolls
+    whole, its body elsewhere) back to its top when a key changes: the drawer's selection, the
+    event's `uid`.
+  - `ColonyPanel` keeps a place for each of its two tabs (`places`, `show(to)`); another settlement
+    keeps the tab and forgets the places.
+  - A section that asks twice is keyed by its settlement (`key={`passage-${c.id}`}`), so the
+    question goes with it. Give any new one the same.
+  - The strip of worlds hands the keyboard's focus on to the next panel's strip (`fromStrip`), and
+    where the thing pressed is gone with its panel the focus goes to the new title (`Drawer`).
+  - `browser/panel-tops` holds all of it, on a laptop, a phone and in the magnifier mode.
+- **The engine says what the map shows** (`EngineEvents.onView`, 29 Dec), and `view` (`store.ts`)
+  follows it: whoever asks for a view may set `view` at once, for the button to answer the press,
+  but the engine has the last word. It goes back to the galaxy by itself when the system looked into
+  is lost (`setState`), and never enters one the galaxy has lost (`showSystem`). `browser/lost-star`.
+- **The HUD is fitted to the window by measure** (`src/ui/hud/fit.ts`, 29 Dec), on the PC layouts (not
+  phones, not the magnifier mode). `fitHud()` lays it out again when something in it changed, and says
+  how in classes and measures on `<html>`, which one block of `styles.css` ("the HUD fitted to the
+  window") reads:
+  - `bar-1`, `bar-2`, `bar-3`: how far the resource bar gives way to end where a side panel begins
+    (`--bar-room`); `--rail-from`: where the rail hangs, the same with a panel or without.
+  - `vs-tiles`, `--vs-x`, `--vs-room`: the view buttons between the Record and the turn box.
+  - `--map-from`, `--map-to`, `--map-end`; `--ask-…`; `--msg-…`: the map's free places, for the
+    prompts, the guide, the banner for a destination and the messages. `one-ask`: no room for a prompt
+    and the guide side by side, so the guide waits. (`html.picking`, set while a destination is
+    chosen, hides both.)
+  - Each part calls `fitSoon` in a layout effect (one pass per redraw, by a microtask), and `watchFit`
+    refits on resizes, on a part's change of size and when the fonts arrive. `topEnds()` sets
+    `--chrono-end` and `--hud-end` on every layout.
+  - All in the interface's own pixels (÷ `uiFactor()`), and a media query cannot see the interface
+    size: ask for room by measure, not by `max-width`.
+  - **A new HUD part needs a place here** as well as in the magnifier mode's column: add it to `parts`
+    in `browser/hud-fit`, which fails when anything lies over anything at twelve sizes.
+  - Nothing can hang outside a `.panel`: its `clip-path` (the cut corners) clips it away, as it did
+    the thermal view's key. Give it a panel of its own (`.thermal-key`).
+- **A chance goes by the years, not by the turn** (29 Dec). A turn is 0.1 to 1,000 Tide turns long,
+  so a chance taken once a turn makes the pace choose the outcome: at Quick ×10 the galaxy lost 97
+  systems in a hundred, at Slow ×10 none; and nine systems a game went in supernovae, not one. For
+  anything the universe does, write the share gone by η and take `goneMeanwhile(share, from, to)`
+  (`physics.ts`); for a rate, wear or spending multiply by `ctx.paceFactor` (the Tide turns the turn
+  covers; `evolveUniverse` takes it as `share`). What people do in a turn (research, repairs,
+  events, a mind's choice) stays by the turn. `civ.pace` is +1 at Quick ×10 and −1 at Slow ×10.
+  `unit/by-the-years` ages galaxies at three paces.
 - **A check that only looks at a window stops the map's drawing** (`window.__stel.engine()?.stop()`):
   every Playwright click waits for two frames, and one drawn in software takes 100 ms and more.
   `browser/codex` clicked through 29 pages in three windows at once and had said nothing in 170 s;
@@ -439,6 +485,9 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
 - **Hidden by CSS is not re-measured:** a panel hidden only by a class elsewhere (`html.picking
   .drawer`) does not re-run its own layout effect; read the signal behind the class in the
   component (`void targeting.value` in the Drawer) so it redraws and measures again.
+- **A message stays on screen 4.5 seconds, 12 with a button** (`notify`, `store.ts`): a check that waits
+  for one must put the last away first (click it), or on a busy machine it reads that one as its answer
+  (`browser/save-all` did, in the lanes, 29 Dec).
 - **Fallback fonts measure differently** (10 Oct): without `STEL_FONTS` the browser checks lay out
   text in fallback faces, with shorter lines than the game's own (Saira's line box is about 19 px
   where the fallback's was 14). Sizes that only just fit can pass there and fail for players: at
@@ -1087,8 +1136,11 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   - `shutHaloSiphons` (`actions.ts`); `ShutSiphons` in `Signals.tsx`, under an open `dark_reveal2`
     while they run and on the Unlit's card. `minds.ts`: the Help gate and the 8% hostility test read
     `siphonsRunning`.
-  - `waitsForAnswer` (`signals.ts`): the Unlit's messages with choices never lapse and survive the
-    160-message cap; `migrate()` reopens one marked 'lapsed'.
+  - `waitsForAnswer` (`signals.ts`): the messages of both stranger minds with choices never lapse
+    and survive the 160-message cap (the Unlit's since 11 Oct, the Slow Ones' since 29 Dec);
+    `migrate()` reopens one marked 'lapsed'. A neighbour's lapses after `ANSWER_TURNS` (8):
+    `answerBy(s)` is its last turn, which the Signals window and the HUD's chip say; `unanswered`
+    is the one list of what waits on us.
   - The embers forecast (`forecast.ts`), `milestonesFor(fate, embersOut)` (`eras.ts`; the
     Chronometer passes it) and `embers_dim` read the halo's clock.
 
@@ -1902,9 +1954,9 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   the worker's pictures hash the same as from the page's (`__stel.filmFramesApart`). `World`
   keeps only its disc's pixels with their light (`WorldPixels`) and each map point's colours
   (`texels`, nine numbers a point), and writes each pixel as one 32-bit word (`HEAT_WORD` for the
-  thermal palette). `player.play` steps the frame's resolution down by a fifth (to 0.75 a CSS
-  pixel at least) after a second of frames more than 45 ms apart (`resize`; the reel's crossfade
-  layer follows the canvas's size). The music under a film: `music.hold(true/false)` (core's
+  thermal palette). `player.play` steps the frame's resolution down where frames come more than
+  45 ms apart, and back up (`Sharpness`, below; `resize`: the reel's crossfade layer follows the
+  canvas's size). The music under a film: `music.hold(true/false)` (core's
   `duckMusic` to 0; the recording paused 0.7 s later; `tick` schedules nothing; a recording due
   waits in `start()`; the slow-start grace timer waits for the hold to end; `music.holding` for
   the checks). A cue is a sorted list of `CueNote`s (`reelCue`): `playCue` makes each `AHEAD` (3 s)
@@ -1933,7 +1985,12 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
     player sets `args.pageOverlays` false and hides the layers; at the next, it keeps the canvas
     if its median gap is under 0.9 of the layers', else it shows the layers again
     (`FilmPlayer.overlayTrial`). Only then does it step the resolution down: every half second,
-    by `clamp(√(30/median gap), 0.6, 0.85)`, to 0.5 a CSS pixel at least. Export and the checks'
+    by `clamp(√(30/median gap), 0.6, 0.85)`, to 0.5 a CSS pixel at least. Since 29 Dec it comes back
+    up (`Sharpness`, `sharpness.ts`; `unit/film-sharpness`): two seconds with time to spare (a
+    median gap under 28 ms, or the display's own where it shows thirty a second) raise it a step,
+    by `clamp(√(40/median gap), 1.15, 1.6)`; a step that proves too slow within two seconds goes
+    back down and waits eight, and after a second failure the film stays as it is. Before, a slow
+    first few seconds left the whole film at half resolution. Export and the checks'
     `filmFrames` leave `pageOverlays` unset, so their frames keep both in the canvas. Under
     reduced motion the game's films set `args.stillGrain`, and the canvas's grain holds still too
     (drawn at time 0), as the page's layer does.
@@ -2065,7 +2122,7 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   - For everyone (`a11y.ts`): `useWholeScroll(ref, head, body)` scrolls a panel whole when its
     body would get under 150 px of the interface (back above 190), measured with
     getBoundingClientRect ÷ `uiFactor()`; on the Drawer and the event and survey-report dialogs.
-    The rail's height is set where the forecasts begin (`Rail` in `Hud.tsx`). The focus ring shows
+    The rail's height is set where the forecasts begin (`fitHud`, `hud/fit.ts`). The focus ring shows
     only under `html.kbd` (set by Tab, cleared by the pointer: `trackKeyboard`), drawn inside the
     edge (`outline-offset: -2px`), where the chamfers' clip-path does not cut it.
   - The magnifier mode: `settings.lowVision` and `lvSide` (localStorage, not the save);
@@ -2104,8 +2161,8 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
   - The top bar: `.chrono-line` (`Chronometer.tsx`, a button, hidden on a PC and in the magnifier
     mode) toggles `phoneMore`: `.chrono.more` shows the ruler (without its age names) and
     `.bottom-left.open` hangs under the top bar. `--chrono-end` (the top bar's foot, set by the
-    Chronometer on each render and by `Hud.tsx` on resize) places the resources; `--hud-end` (the
-    resources' foot, `Hud.tsx`, watched with a ResizeObserver) places the messages, the map banner,
+    Chronometer on each render and by `topEnds` in `hud/fit.ts`) places the resources; `--hud-end` (the
+    resources' foot, `topEnds` too, watched with a ResizeObserver) places the messages, the map banner,
     the prompts, the guide, the to-do chips, the view switch and the details.
   - The sheet: `Drawer.tsx` gives `.drawer` the class `s0`/`s1`/`s2` from `sheetSize`; the
     max-heights are shares of `--sheet-room` (0.36, 0.72, 1; the half is about the old panel's 46vh at 390×844, so a settlement's Build tab keeps its head). `SheetHandle`: a tap steps up (full
@@ -2490,3 +2547,4 @@ three.js 0.186. Design is in `DESIGN.md`, history in `CHANGELOG.md`, and decisio
 | the Twilight Interregnum paced as the Long Dusk: its Tide ×1.27 at Standard, its old red dwarfs' deaths from 10⁸ years in (7 Nov; at /next/ only) | 181 | games begun in the Dusk: all 300 as before, 69 victories, Degenerate Age 102 turns. Begun in the Interregnum (`--interregnum`): 198 / 122 / 120, 291 of 300 reaching the Dusk (the old code on the same 300: 186 / 74 / 109, 297). The longer age (about 134 turns at the autoplayer's pace, where it was 60 at the Tide) gives more growth: the Aeon Seed 92 (64 before), the Long Thought 30 (10), the Recurrence 76 (112), The Fade 43 (67), Silence 53 (39), nine games silent within the Interregnum (three before) |
 | the Dark Era's six: the vacuum a setting (Stable the default), minds out of nothing and The Unbidden, the echoes, the cloud and its stop, Szilard Engines (a deliberate choice, researched by the autoplayer only when it would light one) (7 Nov; at /next/ only) | 181 | Stable: 69 victories, Degenerate Age 102 turns, the reference's totals; 5 of 300 end differently (two Fades become Recurrences, two Recurrences Fades), every victory as before (67 on the same turn, 2 a turn later). Harsh 151 / 29 / 92. Begun in the Interregnum 199 / 122 / 120, 291 reaching the Dusk. `--vacuum=higgs` 222 / 64 (158 "The True Vacuum": in place of 112 Recurrences, 37 Fades, 3 Silences, 1 Will Fails, and 5 of the 10 Long Thought victories); `--vacuum=landscape` 186 / 69 (117 "The Final State"); `--vacuum=unknown` 200 / 67 (80 Higgs, 109 landscape, 111 stable among these seeds). The autoplayer lights no Szilard Engine in any run. Before the fix it took their research in nearly every Dark Era game, and research halves a Great Work's insight: 179 / 68 |
 | the vacuum's falls as defeats, Reading the Wall, The Writing on the Wall and The Other Side, only where the vacuum is known to fall; the autoplayer racing it (27 Dec) | 181 | Stable, Harsh (151 / 29 / 92) and begun in the Interregnum (199 / 122 / 120): line for line as before. `--vacuum=higgs` 113 / 113 (67 Aeon Seed, 46 The Other Side; 113 "The True Vacuum"; by fate decay 82 / 148, stable 19 / 81, curvature 12 / 71); `--vacuum=landscape` 110 / 110 (67 Aeon Seed, 34 The Other Side, 9 Long Thought; 65 "The Final State", 51 The Fade; decay 82, stable 16, curvature 12); `--vacuum=unknown` 134 / 89 (22 The Other Side). With the falls as defeats and nothing else: 64, 69 and 112. The Writing at 1,500 insight and 250 energy, not 1,200 and 200: 107 and 103. Harsh with a metastable vacuum 77, a landscape one 72; Gentle with a metastable one 145 |
+| every fault on the list: the galaxy's evaporation, the Great Decay, the Degenerate Age's new stars and supernovae and an overdriven Hearth by the years, not the turn; cold thinking at half upkeep on a world flung loose; the embers' restraint only on dark matter's light; a stranger mind's message waiting, and the autoplayer answering it when it can (29 Dec; at /next/ only) | 202 | 74 victories, Degenerate Age 102 turns (181 / 69 / 102 before), every game re-rolled; by fate decay 114 / 148, stable 36 / 81, curvature 52 / 71 (108, 29, 44). Harsh 160 / 41 / 92 (151 / 29 / 92). Begun in the Interregnum 201 / 126 / 121, 291 reaching the Dusk (199 / 122 / 120). `--vacuum=higgs` 113 / 113, `--vacuum=landscape` 110 / 110, `--vacuum=unknown` 144 / 96 (113 / 113, 110 / 110, 134 / 89). Seeds 300 to 599: 202 / 65 / 99, the old rules 205 / 67 / 99 on the same; over the 600, 404 / 139 against 386 / 136, 56 games lost to kept and 38 back (z 1.9), stable 68 / 164 against 59. The new stars by the years changed 1 game of 300 at Standard and 2 at Harsh: the autoplayer seldom leaves the Tide |

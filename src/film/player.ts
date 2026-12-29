@@ -1,6 +1,7 @@
 import { grainOffset, grainTile256 } from './draw';
 import { FILMS, filmLength, type FilmArgs, type FilmId, type FilmQuality, type FilmScene, type FilmText } from './films';
 import type { PaintJob, PaintReply } from './paintWorker';
+import { Sharpness, SLOW_GAP } from './sharpness';
 import { unpack } from './transfer';
 
 // Plays a film (part 4) on one full-screen 2D canvas, with its words as real text over it. The
@@ -12,7 +13,8 @@ import { unpack } from './transfer';
 // being painted then. Played in the game (`painter`), its pictures are painted in a thread of their
 // own (paintWorker.ts), in the order the film needs them, while the page draws; the film begins once
 // its first scene's are there (`ready`). Where that thread cannot run, the page paints them as
-// before. And a device that cannot keep up draws the frame with fewer pixels, a step at a time.
+// before. And a device that cannot keep up draws the frame with fewer pixels, a step at a time, and
+// with more again once it can (sharpness.ts).
 //
 // In the game (`pageOverlays`) the vignette and the grain are layers of the page over the canvas,
 // put together by the browser's compositor for nothing where it composes on the graphics chip,
@@ -85,9 +87,9 @@ export class FilmPlayer {
   private trial: { state: 'ready' | 'trying' | 'over'; page: number } = { state: 'over', page: 0 };
   /** (the grain holds still where the system asks for less motion) */
   private still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /** Device pixels per CSS pixel the frame is drawn at now, and the least it may come down to. */
+  /** Device pixels per CSS pixel the frame is drawn at now, and how that follows the device's pace. */
   private pr: number;
-  private minPr: number;
+  private sharp: Sharpness;
 
   constructor(
     host: HTMLElement,
@@ -125,7 +127,7 @@ export class FilmPlayer {
     // fewer pixels on Medium and Low, as the game's own view draws
     const pr = opts.pixelRatio ?? Math.min(window.devicePixelRatio || 1, opts.quality === 'high' ? 2 : opts.quality === 'medium' ? 1.25 : 1);
     this.pr = pr;
-    this.minPr = Math.min(pr, 0.5);
+    this.sharp = new Sharpness(pr);
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
     this.c = this.canvas.getContext('2d')!;
@@ -160,6 +162,8 @@ export class FilmPlayer {
     const gaps: number[] = [];
     let prev = 0;
     let judged = 0;
+    // the shortest of them all: the display's own, however fast it is
+    let beat = Infinity;
     const loop = (now: number) => {
       if (this.done) return;
       // (the frame's time, not the moment this code runs: on a busy device that comes later, by more or less)
@@ -168,18 +172,19 @@ export class FilmPlayer {
         const gap = now - prev;
         // (a frame held up by a picture painted on demand says nothing of the frame rate)
         if (gap < 400) gaps.push(gap);
+        if (gap > 0) beat = Math.min(beat, gap);
       }
       prev = now;
       FilmPlayer.times.push([t, now]);
       if (FilmPlayer.times.length > 240) FilmPlayer.times.shift();
       if (!judged) judged = now;
-      // drawing slower than about 22 frames a second: fewer pixels each way, the slower the more
-      // (a fifth to two fifths a step), every half second, down to half a pixel a point
+      // every half second: slower than about 22 frames a second, fewer pixels, and more again once
+      // there has been time to spare for a while (sharpness.ts)
       if (now - judged >= 500 && gaps.length >= 6) {
         const mid = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
         // slow with the page's layers: half a second with the vignette and grain in the canvas, and
         // back to the layers unless that came a tenth quicker (before any fewer pixels)
-        if (this.trial.state === 'ready' && mid > 45) {
+        if (this.trial.state === 'ready' && mid > SLOW_GAP) {
           this.trial = { state: 'trying', page: mid };
           this.overlaysOnPage(false);
         } else if (this.trial.state === 'trying') {
@@ -187,7 +192,10 @@ export class FilmPlayer {
           FilmPlayer.overlayTrial = { page: this.trial.page, canvas: mid, kept };
           this.trial.state = 'over';
           if (kept === 'page') this.overlaysOnPage(true);
-        } else if (mid > 45 && this.pr > this.minPr) this.resize(Math.max(this.minPr, this.pr * Math.min(0.85, Math.max(0.6, Math.sqrt(30 / mid)))));
+        } else {
+          const pr = this.sharp.judge(mid, beat);
+          if (pr !== this.pr) this.resize(pr);
+        }
         gaps.length = 0;
         judged = now;
       }

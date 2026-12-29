@@ -18,7 +18,7 @@ import { Icon } from '../Icon';
 import { ModalFrame } from './Frame';
 import { fateOf } from '../../game/fate';
 import { isVacuumEnding, outcomeKind, vacuumOf } from '../../game/vacuum';
-import { useFocusOnOpen, useWholeScroll } from '../a11y';
+import { useFocusOnOpen, useOpenAtTop, useWholeScroll } from '../a11y';
 
 // Art plates live in art/<name>.webp. Until one exists the plate is a graded gradient. An event
 // with a painting of its own (art/events/<plate>.webp) shows it over its era's, which stays
@@ -163,6 +163,8 @@ export function EventModal({ s }: { s: GameState }) {
   const box = useRef<HTMLDivElement>(null);
   useFocusOnOpen(head, flying ? 'reveal' : result ? 'result' : top?.uid);
   const whole = useWholeScroll(box, '.event-art', '.modal-body');
+  // most choices go straight on to the next event, in the same dialog: each opens at its top
+  useOpenAtTop(box, '.modal-body', [top?.uid]);
   // as an event about a star opens, the view swings there behind it (not during a flight, which
   // has the camera: once it is over the view is in that system already)
   useEffect(() => {

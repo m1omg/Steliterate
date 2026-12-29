@@ -7,7 +7,7 @@
 // The Hunger smells them as it smells us; when it feeds at one of their stars they ask us for
 // warships, and remember whether we came.
 
-import type { Body, GameState, StarSystem, Survivor, SurvivorWay } from '../types';
+import type { Body, GameState, PrimaryKind, StarSystem, Survivor, SurvivorWay } from '../types';
 import { settlementSeen } from './others';
 import { livingWorlds } from './fleets';
 import { residentsOf } from './homes';
@@ -37,7 +37,8 @@ function wants(sv: Survivor): SurvivorWay {
   return sv.forkOf === 'kin' ? 'garden' : sv.forkOf === 'lattice' ? 'lattice' : 'upload';
 }
 
-const NEW_STARS = new Set(['collision_star', 'helium_star', 'helium_giant']);
+/** New stars, as the sleepers count them: the Last Star is one too (until 29 Dec it woke no one). */
+export const NEW_STARS = new Set<PrimaryKind>(['collision_star', 'helium_star', 'helium_giant', 'dark_star']);
 const COLD = new Set(['barren', 'ice', 'ocean_ice']);
 
 /** Whether a star suits their way of life. */

@@ -6,12 +6,15 @@ import { milestonesFor } from '../../../src/game/eras';
 import { choiceHint, EVENT_BY_ID } from '../../../src/game/data/events';
 import { backgroundK, embersOutEta, emberShare, haloDrawn, haloReachesYears, primaryTemperature, siphonsRunning, sourceLight } from '../../../src/game/physics';
 import { readSave, saveFile } from '../../../src/game/save';
+import { autoPlay } from '../../../src/game/auto';
 import { answerSignal, shutHaloSiphons } from '../../../src/game/sim/actions';
+import { EMBER_RESTRAINT } from '../../../src/game/sim/economy';
 import { updateForecasts } from '../../../src/game/sim/forecast';
 import { updateMinds } from '../../../src/game/sim/minds';
 import { computeMods } from '../../../src/game/sim/mods';
 import { project } from '../../../src/game/sim/projection';
 import { deliverSignals, sendSignal } from '../../../src/game/sim/signals';
+import { powerAt } from '../../../src/game/sim/sites';
 import { endTurn } from '../../../src/game/sim/turn';
 import { capital } from '../../../src/game/sim/util';
 import type { GameState } from '../../../src/game/types';
@@ -114,6 +117,46 @@ function withRequest(): { s: GameState; uid: string } {
   const offR = energy(setUp('none', 0.4));
   const runR = energy(setUp('running', 0.4));
   near('a world falling into the ember adds light the siphons do not double', runR - offR, run - off, 1e-9);
+  // taking less from the embers (the Unlit's first request): a quarter off what the dark matter
+  // gives, and off nothing else (29 Dec: until then off a falling world's light and a new star's too)
+  const eased = (s: GameState) => {
+    s.civ.flags.ember_restraint = 1;
+    return s;
+  };
+  const with_ = (s: GameState, structures: Record<string, number>) => {
+    capital(s)!.structures = structures;
+    return s;
+  };
+  const gathers = energy(with_(setUp('none', 0), { ember_collector: 2 })) - energy(with_(setUp('none', 0), {}));
+  const gathersEased = energy(eased(with_(setUp('none', 0), { ember_collector: 2 }))) - energy(eased(with_(setUp('none', 0), {})));
+  near('taking less from the embers: a quarter less of what our collectors gather there', gathersEased, gathers * EMBER_RESTRAINT, 1e-9);
+  const ease = energy(eased(setUp('none', 0)));
+  near('but as much as ever of a world falling into one', energy(eased(setUp('none', 0.4))) - ease, offR - off, 1e-9);
+  const lit = (s: GameState) => {
+    Object.assign(s.systems[capital(s)!.systemId].primary, { kind: 'collision_star', bornAt: s.years, diesAt: s.years * 100 });
+    return with_(s, { orbital_collector: 2 });
+  };
+  near('and of a new star lit where an ember was', energy(eased(lit(setUp('none', 0)))), energy(lit(setUp('none', 0))), 1e-9);
+  // the worlds' list says the same (sites.ts), siphons and restraint counted
+  const site = (s: GameState) => powerAt(s, s.bodies[capital(s)!.bodyId]);
+  const s0 = site(setUp('none', 0));
+  const sRun = site(setUp('running', 0));
+  const sEase = site(eased(setUp('none', 0)));
+  check(sRun > s0 && sEase < s0, `what a world would bring in counts them too (${s0.toFixed(2)}; siphons running ${sRun.toFixed(2)}; taking less ${sEase.toFixed(2)})`);
+}
+
+// ---------------------------------------------------------------- the autoplayer helps them (29 Dec)
+{
+  const { s, uid } = withRequest();
+  const sig = s.civ.signals.find((x) => x.uid === uid)!;
+  s.civ.matter = 50;
+  s.civ.energy = 5000;
+  autoPlay(s, 'competent');
+  check(sig.resolved === null && siphonsRunning(s) && !s.minds.dark.flags.hostile, 'short of matter, it waits with its answer (it refused them for good)');
+  s.civ.matter = 5000;
+  s.civ.energy = 5000;
+  autoPlay(s, 'competent');
+  check(sig.resolved === 'help' && !siphonsRunning(s) && !s.minds.dark.flags.hostile, 'with enough, it shuts its siphons and helps');
 }
 
 // ---------------------------------------------------------------- what the Unlit do about it

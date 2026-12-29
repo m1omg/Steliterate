@@ -38,7 +38,7 @@ import {
   strike,
   type Conversion,
 } from '../../game/sim/actions';
-import { PASSAGE_OUTPUT, capacity } from '../../game/sim/economy';
+import { OVERDRIVE_FAILS, OVERDRIVE_WEAR, OVERDRIVE_YIELD, PASSAGE_OUTPUT, capacity } from '../../game/sim/economy';
 import { beginPassage, endForeseen, passageCheck, passageTerms, turnsToEndOfMatter } from '../../game/sim/passage';
 import { turnsToCollapse } from '../../game/sim/deeptime';
 import { SPENT_SPIN, driftChoices, holeFailing, type DriftChoice } from '../../game/sim/crossing';
@@ -80,7 +80,7 @@ import { residentsSeen, seenThere } from '../../game/sim/claims';
 import { spinSharers } from '../../game/sim/ways';
 import { EXPLORE_RESERVE, FORTIFY_BONUS, LANCE_SPEED, LIVING_WORLD, isLance, isWarFleet, naturalKinRoom } from '../../game/sim/fleets';
 import { sfx } from '../../audio/sfx';
-import { focusTitle, lowVision, pressable, useWholeScroll } from '../a11y';
+import { focusTitle, lowVision, pressable, useOpenAtTop, useWholeScroll } from '../a11y';
 import { MATTER_DISSOLVES, calendarEra, fateOf } from '../../game/fate';
 import { flowing, keeping, nextToFlow } from '../../game/sim/flow';
 import { livedShare, turnStep, turnsUntilYears } from '../../game/sim/flare';
@@ -127,6 +127,15 @@ export function Drawer({ s }: { s: GameState }) {
     [],
   );
   const sel = selection.value;
+  // whatever is chosen opens at its top: one settlement's panel is the next one's too
+  useOpenAtTop(ref, '.drawer-body', [sel?.kind, sel?.id]);
+  // by keyboard: when the panel the focus was in gives way to another (the whole system chosen in the
+  // strip of worlds), the focus goes to the new one's title; it was lost, and the keys began again
+  // from the top of the page
+  const inside = !!ref.current?.contains(document.activeElement);
+  useLayoutEffect(() => {
+    if (inside && ref.current && !ref.current.contains(document.activeElement)) focusTitle(ref.current.querySelector('.drawer-head h2'));
+  }, [sel?.kind, sel?.id]);
   // the magnifier mode: whatever is chosen, the focus (and a magnifier following it) goes to its panel
   useEffect(() => {
     if (lowVision() && sel) focusTitle(ref.current?.querySelector('.drawer-head h2'));
@@ -262,13 +271,28 @@ function shortWorldName(b: Body, sys: StarSystem): string {
   return b.name.startsWith(`${sys.name} `) ? b.name.slice(sys.name.length + 1) : b.name;
 }
 
+/** A world was just chosen in the strip with the keyboard's focus on it (WorldStrip). */
+let fromStrip = false;
+
 /** Every world of the system, one tap away, with the one shown marked. */
 function WorldStrip({ s, sys, current }: { s: GameState; sys: StarSystem; current: string }) {
+  // our settlement's panel and a world's without one are two components, each with its own strip:
+  // stepping from one to the other, the focus moves on to the new strip (until 29 Dec it was lost,
+  // and the keys began again from the top of the page)
+  const strip = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (fromStrip) strip.current?.querySelector<HTMLElement>('.ws-item.on')?.focus({ preventScroll: true });
+    fromStrip = false;
+  }, [current]);
+  const choose = (b: Body) => {
+    fromStrip = !!strip.current?.contains(document.activeElement);
+    selectBody(b);
+  };
   if (s.civ.known[sys.id] !== 2) return null;
   const worlds = sys.bodies.map((id) => s.bodies[id]).filter((b) => b && !b.dissolved);
   if (worlds.length < 2) return null;
   return (
-    <nav class="world-strip" aria-label={`Worlds of ${sys.name}`}>
+    <nav ref={strip} class="world-strip" aria-label={`Worlds of ${sys.name}`}>
       <button class="ws-item ws-sys" onClick={() => selectSystem(sys.id)} data-tip={`${sys.name}: the whole system`}>
         <Icon name={primaryIcon(sys.primary.kind)} />
       </button>
@@ -280,7 +304,7 @@ function WorldStrip({ s, sys, current }: { s: GameState; sys: StarSystem; curren
             key={b.id}
             class={`ws-item${b.id === current ? ' on' : ''}${c ? ' ours' : hab >= LIVING_WORLD ? ' living' : ''}`}
             aria-current={b.id === current ? 'true' : undefined}
-            onClick={() => b.id !== current && selectBody(b)}
+            onClick={() => b.id !== current && choose(b)}
             data-tip={`${c ? `${c.name} (our settlement)` : b.name} · ${bodyKindName(s, b)}${b.kind !== 'deep' ? ` · ${pct(hab)} habitable` : ''}`}
           >
             <Icon name={bodyIcon(b.kind)} />
@@ -1244,12 +1268,33 @@ function WeaveSection({ s, c }: { s: GameState; c: Colony }) {
   );
 }
 
+type ColonyTab = 'overview' | 'build';
+
+/** What scrolls in the panel: the whole of it when it scrolls whole (a11y.ts), its body otherwise. */
+const panelScroller = () => document.querySelector('.drawer.whole') ?? document.querySelector('.drawer .drawer-body');
+
 function ColonyPanel({ s, c }: { s: GameState; c: Colony }) {
   void rev.value; // mutable game state: re-render on every change
-  const [tab, setTab] = useState<'overview' | 'build'>('overview');
+  const [tab, setTab] = useState<ColonyTab>('overview');
+  // The two tabs share the panel's scroller: each opens at its top, and is found again where it was
+  // left (29 Dec: Overview used to open as far down as the Build list had been scrolled). Another
+  // settlement keeps the tab, from its top.
+  const places = useRef<{ of: string; at: Partial<Record<ColonyTab, number>> }>({ of: c.id, at: {} });
+  const show = (to: ColonyTab) => {
+    if (to === tab) return;
+    places.current.at[tab] = panelScroller()?.scrollTop ?? 0;
+    setTab(to);
+  };
+  useLayoutEffect(() => {
+    if (places.current.of !== c.id) places.current = { of: c.id, at: {} };
+    const el = panelScroller();
+    if (el) el.scrollTop = places.current.at[tab] ?? 0;
+  }, [tab, c.id]);
   // a structure about to be taken apart, waiting for a yes (brought into view: the panel scrolls)
   const [armed, setArmed] = useState<string | null>(null);
   const armRef = useRef<HTMLDivElement>(null);
+  // (asked of one settlement, never answered at another)
+  useLayoutEffect(() => setArmed(null), [c.id]);
   useEffect(() => {
     if (armed) armRef.current?.scrollIntoView({ block: 'center' });
   }, [armed]);
@@ -1258,7 +1303,7 @@ function ColonyPanel({ s, c }: { s: GameState; c: Colony }) {
   const [toBuild, setToBuild] = useState(false);
   useEffect(() => {
     if (wantBuild !== c.id) return;
-    setTab('build');
+    show('build');
     setToBuild(true);
     openBuildFor.value = null;
   }, [wantBuild, c.id]);
@@ -1305,8 +1350,8 @@ function ColonyPanel({ s, c }: { s: GameState; c: Colony }) {
         </div>
         <WorldStrip s={s} sys={sys} current={b.id} />
         <div class="row" style={{ marginTop: '8px', gap: '4px' }}>
-          <button class={`btn small ${tab === 'overview' ? 'primary' : ''}`} onClick={() => setTab('overview')}>Overview</button>
-          <button class={`btn small ${tab === 'build' ? 'primary' : ''}`} onClick={() => setTab('build')}>
+          <button class={`btn small ${tab === 'overview' ? 'primary' : ''}`} onClick={() => show('overview')}>Overview</button>
+          <button class={`btn small ${tab === 'build' ? 'primary' : ''}`} onClick={() => show('build')}>
             Build {c.queue.length ? `(${c.queue.length})` : ''}
           </button>
         </div>
@@ -1393,7 +1438,7 @@ function ColonyPanel({ s, c }: { s: GameState; c: Colony }) {
                 ))}
               </div>
               {hasCharter(s, 'overdrive_protocols') && (
-                <button class={`btn small ${c.overdrive ? 'danger on' : ''}`} style={{ marginTop: '6px' }} data-tip="Run the hearth beyond its rating: much more energy, steady damage, a brighter signature and a draw on the galaxy's free energy." onClick={() => act((g) => toggleOverdrive(g, c.id))}>
+                <button class={`btn small ${c.overdrive ? 'danger on' : ''}`} style={{ marginTop: '6px' }} data-tip={`Run the Hearth beyond its rating: ${pct(OVERDRIVE_YIELD - 1)} more energy from all this settlement gathers, for ${pct(OVERDRIVE_WEAR)} damage a turn at the Tide (past ${pct(OVERDRIVE_FAILS)} it may fail and wreck what it powers), a world that declines faster, a brighter signature and a draw on the galaxy’s free energy.`} onClick={() => act((g) => toggleOverdrive(g, c.id))}>
                   {c.overdrive ? 'Overdrive ON' : 'Overdrive'}
                 </button>
               )}
@@ -1454,10 +1499,11 @@ function ColonyPanel({ s, c }: { s: GameState; c: Colony }) {
                 </div>
               )}
             </div>
-            <PassageSection s={s} c={c} />
-            <DriftSection s={s} c={c} />
-            <HorizonSection s={s} c={c} />
-            <WeaveSection s={s} c={c} />
+            {/* (keyed by the settlement: what one was about to be asked twice, the next never answers) */}
+            <PassageSection key={`passage-${c.id}`} s={s} c={c} />
+            <DriftSection key={`drift-${c.id}`} s={s} c={c} />
+            <HorizonSection key={`horizon-${c.id}`} s={s} c={c} />
+            <WeaveSection key={`weave-${c.id}`} s={s} c={c} />
           </>
         ) : (
           <BuildTab s={s} c={c} industry={y?.industry ?? 0} energyMade={y?.energy ?? 0} />

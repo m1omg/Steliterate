@@ -12,6 +12,7 @@ import { DARK_STARVE, continuityLoss } from '../../game/sim/continuity';
 import { beaconUpkeep, litBeacons } from '../../game/sim/beacons';
 import { fleetUpkeep, warshipCount } from '../../game/sim/fleets';
 import { upkeepOf } from '../../game/sim/economy';
+import { freeEnergyTakes, gfePct, ourDrain } from '../../game/sim/freeenergy';
 
 function Gauge({ v, max, cls }: { v: number; max: number; cls?: string }) {
   return (
@@ -27,6 +28,8 @@ export function Resources({ s, p }: { s: GameState; p: Projection }) {
   const eNet = p.energyIn - p.energyOut;
   const mNet = p.matterIn - p.matterOut;
   const cap = p.reserveCap;
+  const ours = ourDrain(s, p.ctx.paceFactor);
+  const gfeTip = `Galactic free energy ${pct(s.gfe)}\nThe usable energy left in the Coalescence: one pool for everyone. ${freeEnergyTakes(s)}\nThe Hunger spends it as it feeds, and so do stellar lifting, overdrive, consuming the dead and war.${ours > 0 ? ` Our own lifters and overdriven Hearths spend ${gfePct(ours)} a turn now.` : ''}`;
   const research = civ.researching ? TECH_BY_ID[civ.researching] : null;
   const rProg = research ? (civ.research[research.id] ?? 0) / techCost(s, research.id) : 0;
   const eTip = [
@@ -92,7 +95,7 @@ export function Resources({ s, p }: { s: GameState; p: Projection }) {
           <Gauge v={civ.dissent} max={100} cls={civ.dissent > 45 ? 'bad' : 'warn'} />
         </div>
       </div>
-      <div class="res" data-tip={`Galactic free energy ${pct(s.gfe)}\nThe usable energy left in the Coalescence. Every source and deposit yields less as it falls. The Hunger spends it, and so do stellar lifting, overdrive and consuming the dead.`}>
+      <div class="res gfe" data-tip={gfeTip}>
         <span class="l" style={{ display: 'block' }}>Free energy</span>
         <span class={`mono ${s.gfe < 0.7 ? 'warn' : 'dim'}`}>{pct(s.gfe)}</span>
       </div>

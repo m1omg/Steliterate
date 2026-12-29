@@ -1,6 +1,6 @@
 import { thinGas } from '../../game/interregnum';
 import { signal } from '@preact/signals';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { siteValue } from '../../game/sim/sites';
 import { ANOMALIES } from '../../game/data/events';
 import { bodyClimate, hawkingLight, sourceLight } from '../../game/physics';
@@ -246,12 +246,20 @@ export function SystemsModal({ s, tab, send }: { s: GameState; tab?: SystemsTab;
   const f = send ? s.fleets[send] : undefined;
   const sending = f?.at ? f : undefined;
   const show = (t?: SystemsTab) => (modal.value = { kind: 'settlements', tab: t, send: sending?.id });
+  // the window's tabs share its scroller: the W key, pressed from far down one list, opens the
+  // surveyed worlds at their top (a tab clicked is in view already, and nothing moves)
+  const tabRow = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = tabRow.current;
+    const body = row?.closest('.modal-body');
+    if (row && body && row.getBoundingClientRect().top < body.getBoundingClientRect().top) body.scrollTop = 0;
+  }, [which]);
   const surveyedCount = Object.values(s.bodies).filter((b) => s.civ.known[b.systemId] === 2 && !b.dissolved && b.kind !== 'deep').length;
   const burning = degenerate ? newStarsOnMap(s).filter((x) => newStarLit(s, x)).length : 0;
   const holes = holesOnMap(s).length;
   const starCount = starsOnMap(s).length;
   const tabs = (
-    <div class="row wrap" style={{ gap: '4px', marginBottom: '8px' }}>
+    <div ref={tabRow} class="row wrap" style={{ gap: '4px', marginBottom: '8px' }}>
       <button class={`btn small ${!which ? 'primary' : ''}`} onClick={() => show()}>Our settlements</button>
       <button class={`btn small ${which === 'worlds' ? 'primary' : ''}`} onClick={() => show('worlds')}>Surveyed worlds <span class="mono faint">{surveyedCount}</span></button>
       {degenerate && (

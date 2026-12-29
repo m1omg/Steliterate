@@ -11,7 +11,7 @@ import { assaultForce, assaultOdds, besieged, holdOf, walled, warFront } from '.
 import { PACT_KINDS, PACTS, hasPact, pactBlocked, pactCost } from '../../game/sim/pacts';
 import { PROMISE_TURNS, starsSeen } from '../../game/sim/claims';
 import { ASK_COOLDOWN, askBlocked, goneAnswer, inStep, liveHint, reachBy, talkSpan } from '../../game/sim/survivors';
-import { canConverse, stepGap, voiceClock, voiceRange, voiceThread } from '../../game/sim/signals';
+import { answerBy, canConverse, stepGap, unanswered, voiceClock, voiceRange, voiceThread } from '../../game/sim/signals';
 import { THREAD_DEFS } from '../../game/data/threads';
 import { SANCTUARY_TRUST } from '../../game/sim/refuge';
 import { capital, distLy, hasCharter } from '../../game/sim/util';
@@ -85,6 +85,14 @@ function ShutSiphons({ s, card }: { s: GameState; card?: boolean }) {
   );
 }
 
+/** How long a message waits for our answer (until 29 Dec it lapsed after eight turns, and nothing said so). */
+function waitsUntil(s: GameState, sig: Signal): string {
+  const by = answerBy(sig);
+  if (by === null) return 'It waits for our answer, however long we take.';
+  const left = by - s.turn;
+  return left > 0 ? `It waits for our answer until turn ${by} ends, ${left} turn${left === 1 ? '' : 's'} from now.` : 'It waits for our answer only until this turn ends.';
+}
+
 function Message({ s, sig }: { s: GameState; sig: Signal }) {
   const age = isFinite(s.years) && isFinite(sig.sentYears) ? s.years - sig.sentYears : 0;
   const sv = s.survivors[sig.from];
@@ -118,7 +126,12 @@ function Message({ s, sig }: { s: GameState; sig: Signal }) {
         </div>
       )}
       {open && sig.kind === 'dark_reveal2' && siphonsRunning(s) && <ShutSiphons s={s} />}
-      {sig.resolved && sig.choices.length > 0 && <div class="faint" style={{ fontSize: '12.5px', marginTop: '4px' }}>Answered: {sig.choices.find((c) => c.id === sig.resolved)?.label ?? sig.resolved}</div>}
+      {open && !(sv && !sv.alive) && <div class="faint waits" style={{ fontSize: '12.5px', marginTop: '6px' }}>{waitsUntil(s, sig)}</div>}
+      {sig.resolved && sig.choices.length > 0 && (
+        <div class="faint" style={{ fontSize: '12.5px', marginTop: '4px' }}>
+          {sig.resolved === 'lapsed' ? 'It lapsed: we sent no answer.' : `Answered: ${sig.choices.find((c) => c.id === sig.resolved)?.label ?? sig.resolved}`}
+        </div>
+      )}
     </div>
   );
 }
@@ -192,7 +205,7 @@ function stepHint(s: GameState, logL: number, theirs: number, span: number): str
 export function SignalsModal({ s }: { s: GameState }) {
   void rev.value;
   const arrived = s.civ.signals.filter((x) => x.arrivedTurn !== null);
-  const openMsgs = arrived.filter((x) => !x.resolved && x.choices.length);
+  const openMsgs = unanswered(s);
   const [tab, setTab] = useState<'messages' | 'others' | 'minds'>(openMsgs.length ? 'messages' : 'others');
   // a heavy choice waits for a yes: 'seize:<id>', 'storm:<id>', 'raze:<id>', 'war:<id>' or 'devour:<id>'
   const [armed, setArmed] = useState<string | null>(null);

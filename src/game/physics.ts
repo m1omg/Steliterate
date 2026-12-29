@@ -2,10 +2,10 @@ import { STRUCTURE_BY_ID } from './data/structures';
 import { defaultWater, hawkingTime, inspiralTime } from './gen';
 import type { Body, Colony, EraId, GameState, Primary, PrimaryKind, StarClass, StarSystem } from './types';
 import { YOUNG_CLASSES, formWorlds, formsAtBirth, thinGas, youngStarName } from './interregnum';
-import { MATTER_END, calendarEra, fateKnown, fateOf, matterGone } from './fate';
+import { MATTER_DISSOLVES, MATTER_END, calendarEra, fateKnown, fateOf, matterGone } from './fate';
 import { ERA_BY_ID, tideTurnsAt } from './eras';
 import { hashSeed } from './rng';
-import { allColonies, protonFateKnown } from './sim/util';
+import { allColonies, formOf, protonFateKnown } from './sim/util';
 import { GIANT, giantReach, hawkingK, redBrightening, redLightOver, youngLife, youngLightOver, youngStage } from './stellar';
 
 // Where the light comes from, era by era. Values are era-normalised "light factors": the
@@ -446,7 +446,21 @@ export function ownTemperature(p: Primary, years: number, _era: EraId, decay = 0
   }
 }
 
-/** How much of its spin a neutron star still beams: all of it in the Dusk, fading through the Degenerate Age, none from η 27. */
+// What the galaxy's free energy (`state.gfe`, 0 to 1) leaves of what we gather: these shares, and no
+// others (sim/freeenergy.ts puts them in words). Stars still burning by themselves, the heat of
+// worlds, fusion, a hole's spin and its Hawking light give as much as ever.
+/** Matter: what mines, scoops and Stellar Lifters bring in; and a neutron star's beams after the Dusk. */
+export const gfeMatter = (gfe: number): number => 0.4 + 0.6 * gfe;
+/** An ember's light, a brown dwarf's after the Dusk, and the light of a black hole's disk in any age. */
+export const gfeDead = (gfe: number): number => 0.35 + 0.65 * gfe;
+/** The light of a collision star, a helium star or a helium giant (and as gfe falls, fewer light: evolveUniverse). */
+export const gfeNew = (gfe: number): number => 0.5 + 0.5 * gfe;
+
+/**
+ * How much of its spin a neutron star still beams: all of it in the Dusk, fading through the
+ * Degenerate Age, none from η 27. A bend, stated in the Codex: a real pulsar goes quiet within some
+ * 10^7 to 10^8 years, one spun up again by a companion within tens of billions.
+ */
 export function pulsarBeam(era: EraId, years: number): number {
   return era === 'dusk' ? 1 : era === 'degenerate' ? Math.max(0, 1 - (Math.log10(years) - 15) / 12) : 0;
 }
@@ -519,7 +533,7 @@ export function sourceLight(state: GameState, sys: StarSystem, years: number, L:
         return { light, label, temperatureK: primaryTemperature(p, years, era), alive: null };
       }
       if (era === 'degenerate') {
-        const gf = 0.35 + 0.65 * gfe;
+        const gf = gfeDead(gfe);
         const ember = emberShare(p, years, drawn);
         const temperatureK = primaryTemperature(p, years, era, decay, 0, drawn);
         if (ember > 0) {
@@ -546,7 +560,7 @@ export function sourceLight(state: GameState, sys: StarSystem, years: number, L:
       // beside a red dwarf, but after the Last Light, while it still holds the heat of its youth,
       // worth an ember or more (only collectors built for it can take it: Infrared Shrouds)
       const lum = primaryLuminosity(p, years, era, decay, drawn);
-      const light = era === 'dusk' ? lum / lightUnitSuns('dusk') : 1.05 * (0.35 + 0.65 * gfe) * (lum / lightUnitSuns(era));
+      const light = era === 'dusk' ? lum / lightUnitSuns('dusk') : 1.05 * gfeDead(gfe) * (lum / lightUnitSuns(era));
       const temperatureK = primaryTemperature(p, years, era, decay, 0, drawn);
       // by what warms it now: what is left of the heat it formed with (some tens of kelvin early in
       // the Degenerate Age, a few by η 17), then the few kelvin of dark matter, then nothing. Until
@@ -566,7 +580,7 @@ export function sourceLight(state: GameState, sys: StarSystem, years: number, L:
       return { light: light + rek, label, temperatureK, alive: null };
     }
     case 'neutron_star': {
-      const light = era === 'dusk' ? 0.1 : era === 'degenerate' ? 0.25 * pulsarBeam(era, years) * (0.4 + 0.6 * gfe) : 0;
+      const light = era === 'dusk' ? 0.1 : era === 'degenerate' ? 0.25 * pulsarBeam(era, years) * gfeMatter(gfe) : 0;
       return { light, label: light > 0 ? 'Neutron star, slowly spinning down' : 'Neutron star, spun down and cold', temperatureK: primaryTemperature(p, years, era, decay, curvatureWarmth(state), drawn), alive: null };
     }
     case 'nebula':
@@ -621,14 +635,14 @@ export function sourceLight(state: GameState, sys: StarSystem, years: number, L:
             : p.kind === 'helium_star'
               ? 'Helium star: two white dwarfs merged and ignited helium'
               : 'Helium giant: a merger remnant burning its last shells, blindingly bright';
-      return { light: base * frac * (0.5 + 0.5 * gfe), label, temperatureK: primaryTemperature(p, years, era, 0, 0, drawn), alive: [born, dies] };
+      return { light: base * frac * gfeNew(gfe), label, temperatureK: primaryTemperature(p, years, era, 0, 0, drawn), alive: [born, dies] };
     }
     case 'black_hole':
     case 'smbh': {
       // collectors see the accretion disk. The Heart's is fed by its crowded core, the gas its
       // stars shed (a hole this heavy swallows a whole star without tearing it), bright in the
       // Dusk and fading as those stars die; a lone stellar hole has only a faint trickle of gas
-      const disk = diskLight(p.kind, era, years, !matterGone(state)) * (0.35 + 0.65 * gfe);
+      const disk = diskLight(p.kind, era, years, !matterGone(state)) * gfeDead(gfe);
       const label =
         p.kind === 'smbh'
           ? disk > 0.3
@@ -801,11 +815,41 @@ function interregnumStars(state: GameState, sys: StarSystem, from: number, to: n
   }
 }
 
-/** Advance every primary and body to cosmic year `to` (from `from`). Returns what happened. */
-export function evolveUniverse(state: GameState, from: number, to: number, rand: () => number): EvolutionNote[] {
+/** The galaxy evaporates between these (η). By the end half its systems have left it, as the Codex says. */
+export const EVAPORATES: readonly [number, number] = [18.4, 21];
+const LEAVE = 0.5;
+/** Of those that leave, the share that falls into the Heart; the rest are cast out. */
+const INTO_HEART = 0.08;
+
+/**
+ * The chance that something still there at η `from` is gone by η `to`, when `gone(η)` is the share
+ * of all gone by then. The same share goes over the same years, in however many turns they are
+ * lived. (Until 29 Dec the galaxy's evaporation and the Great Decay took a chance of their own each
+ * turn: at the Tide 46 systems in a hundred were cast out, at Quick ×10 nearly all, at Slow ×10 none.)
+ */
+export function goneMeanwhile(gone: (eta: number) => number, from: number, to: number): number {
+  const left = 1 - gone(from);
+  return left > 0 ? Math.max(0, Math.min(1, 1 - (1 - gone(to)) / left)) : 1;
+}
+
+/** The share of an age's stretch that has passed by η: 0 before it, 1 after. */
+const passed = (eta: number, [a, b]: readonly [number, number]) => Math.max(0, Math.min(1, (eta - a) / (b - a)));
+
+/** The chance that a collision star, and a helium star, lights in a turn at the Tide of the Degenerate Age. */
+const COLLISIONS = 0.6;
+const MERGERS = 0.35;
+/** Of the mergers, the share too heavy to live: a Type Ia supernova, which takes the system with it. */
+const TOO_HEAVY = 0.1;
+
+/**
+ * Advance every primary and body to cosmic year `to` (from `from`), in a turn that covers `share`
+ * turns at the Tide (livedShare, flare.ts). Returns what happened.
+ */
+export function evolveUniverse(state: GameState, from: number, to: number, rand: () => number, share = 1): EvolutionNote[] {
   const notes: EvolutionNote[] = [];
   const L = to - from;
   const e = Math.log10(Math.max(1, to));
+  const e0 = Math.log10(Math.max(1, from));
   const systems = Object.values(state.systems);
   for (const sys of systems) {
     if (sys.gone) continue;
@@ -963,12 +1007,17 @@ export function evolveUniverse(state: GameState, from: number, to: number, rand:
   // a star's whole life, so (a bend) each lights as its turn ends, whenever in the turn the two
   // met: it is seen alight, and we may keep time with it (flare.ts). The draw that used to place
   // its birth inside the turn is still made, so every later draw stays where it was.
+  //   As many light over the same years at every pace, but for a slow turn, which lights one of
+  // each at most. (Until 29 Dec each turn had the Tide's chance, however short: over the age Quick
+  // ×10 used up every brown dwarf, lit three times the collision stars and nine times the merger
+  // stars, and lost nine systems to supernovae where the Tide lost one.) A turn kept with a new
+  // star, far too short for that, has its years' share of one in four trillion.
   if (calendarEra(state) === 'degenerate') {
     // Brown dwarfs meet only in a bound galaxy: as it evaporates (η 18.4 to 21, below) their
     // collisions grow rarer, and once it has, they stop. Helium stars come from white-dwarf pairs
     // that spiral together by their own gravitational waves, galaxy or not: those go on to η 25.
-    const bound = e < 18.4 ? 1 : e < 21 ? (21 - e) / 2.6 : 0;
-    const collisionRate = Math.min(0.6, L / 4e12) * state.gfe * bound;
+    const bound = 1 - passed(e, EVAPORATES);
+    const collisionRate = Math.min(1, COLLISIONS * share, L / 4e12) * state.gfe * bound;
     if (rand() < collisionRate) {
       const bds = systems.filter((s) => s.primary.kind === 'brown_dwarf' && !s.gone && !s.ejected);
       if (bds.length) {
@@ -982,14 +1031,15 @@ export function evolveUniverse(state: GameState, from: number, to: number, rand:
         notes.push({ systemId: s.id, kind: 'collision' });
       }
     }
-    const mergerRate = e < 25 ? Math.min(0.35, L / 3e13) * state.gfe : 0;
+    const mergerRate = e < 25 ? Math.min(1, MERGERS * share, L / 3e13) * state.gfe : 0;
     if (rand() < mergerRate) {
       const wds = systems.filter((s) => (s.primary.kind === 'white_dwarf' || s.primary.kind === 'black_dwarf') && !s.gone);
       if (wds.length) {
         const s = wds[Math.floor(rand() * wds.length)];
         rand();
         const born = to;
-        if (rand() < 0.1) {
+        // (of the one merger a slow turn shows, as many more: supernovae come by the years at every pace)
+        if (rand() < TOO_HEAVY * Math.max(1, MERGERS * share)) {
           // super-Chandrasekhar merger: a Type Ia supernova
           notes.push({ systemId: s.id, kind: 'supernova' });
           s.primary.kind = 'void';
@@ -1007,13 +1057,14 @@ export function evolveUniverse(state: GameState, from: number, to: number, rand:
         }
       }
     }
-    // galactic evaporation: most remnants ejected, a few fall into the Heart
-    if (e > 18.4 && e < 21) {
-      const pEject = Math.min(0.5, 0.22 * (Math.log10(L) - 17));
+    // galactic evaporation, by the years that pass: half the systems leave, most cast out, a few
+    // into the Heart (really nearly all leave: the rest stay so that there are neighbours to reach)
+    if (e > EVAPORATES[0] && e0 < EVAPORATES[1]) {
+      const leaves = goneMeanwhile((x) => 1 - Math.pow(1 - LEAVE, passed(x, EVAPORATES)), e0, e);
       for (const s of systems) {
         if (s.ejected || s.gone || s.special === 'core' || s.special === 'home') continue;
-        if (rand() < pEject * 0.25) {
-          if (rand() < 0.08 && s.primary.kind !== 'smbh') {
+        if (rand() < leaves) {
+          if (rand() < INTO_HEART && s.primary.kind !== 'smbh') {
             const heart = systems.find((x) => x.primary.kind === 'smbh');
             if (heart) growHeart(heart.primary, s.primary.mass);
             // into the Heart, with every world still bound to it; one already flung loose drifts
@@ -1042,12 +1093,16 @@ export function evolveUniverse(state: GameState, from: number, to: number, rand:
       const heart = systems.find((x) => x.primary.kind === 'smbh');
       if (heart) growHeart(heart.primary, 4.6e10 * Math.min(1, L / 5e20));
     }
-    // proton decay dissolves ordinary matter near the end of the age
-    if (state.protonsDecay && e > 37.5) {
+    // proton decay dissolves ordinary matter near the end of the age, by the years too: the systems
+    // still there follow the share of matter left, as what we built does (sim/thinning.ts)
+    if (state.protonsDecay && e > MATTER_DISSOLVES) {
+      const dissolves = goneMeanwhile((x) => passed(x, [MATTER_DISSOLVES, MATTER_END.decay]), e0, e);
+      // (once: one with nothing left in it has only what somebody built there of matter to lose)
+      const built = new Set(allColonies(state).filter((c) => formOf(c) === 'baryonic').map((c) => c.systemId));
       for (const s of systems) {
         if (s.primary.kind === 'black_hole' || s.primary.kind === 'smbh' || s.gone) continue;
-        const pDis = Math.min(1, (e - 37.5) / 1.5);
-        if (rand() < pDis) {
+        if (s.primary.kind === 'void' && !built.has(s.id) && s.bodies.every((id) => !state.bodies[id] || state.bodies[id].kind === 'deep' || state.bodies[id].dissolved)) continue;
+        if (rand() < dissolves) {
           s.primary.kind = 'void';
           s.primary.lum = 0;
           for (const bid of s.bodies) {

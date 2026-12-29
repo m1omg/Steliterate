@@ -17,6 +17,9 @@ function heartDistance(state: GameState): number {
   return distLy(state.systems[cap.systemId], heart);
 }
 
+/** What helping the Unlit gather the Last Star costs. */
+export const GATHERING = { matter: 200, energy: 100 };
+
 export function slowClock(state: GameState, logL: number): number {
   return calendarEra(state) === 'dusk' ? 6.5 : logL + 2;
 }
@@ -122,7 +125,7 @@ export function updateMinds(state: GameState, logL: number, _mods: Mods) {
         title: 'They are not dying. They are choosing.',
         text: 'The falling is deliberate. For all the ages of the universe they have been invisible, touching everything and seen by nothing. Their pilgrimage into the embers is the only way they can ever make light. Now they want to do it once, all together: gather the last of the halo into one place and burn it as a star. A dark star, the last new star there will ever be. They need mass to seed it, and they need us to stop draining the halo.',
         choices: [
-          { id: 'help', label: 'Help gather the Last Star', hint: 'Costs 200 matter and 100 energy. Requires not using Halo Siphons.' },
+          { id: 'help', label: 'Help gather the Last Star', hint: `Costs ${GATHERING.matter} matter and ${GATHERING.energy} energy. Requires not using Halo Siphons.` },
           { id: 'refuse', label: 'Refuse', hint: 'Their light is not our concern.' },
         ],
       });
@@ -247,9 +250,9 @@ export function resolveMindSignal(state: GameState, sigUid: string, choice: stri
     case 'dark_reveal2':
       if (choice === 'help') {
         if (siphonsRunning(state)) return 'They will not gather while your siphons drain the halo. Shut the Halo Siphons first: the button is under this message, and on the Unlit’s card under Other minds.';
-        if (civ.matter < 200 || civ.energy < 100) return 'Gathering needs 200 matter and 100 energy.';
-        civ.matter -= 200;
-        civ.energy -= 100;
+        if (civ.matter < GATHERING.matter || civ.energy < GATHERING.energy) return `Gathering needs ${GATHERING.matter} matter and ${GATHERING.energy} energy.`;
+        civ.matter -= GATHERING.matter;
+        civ.energy -= GATHERING.energy;
         dark.flags.gathering = state.turn + 4;
         log(state, 'We began moving dead stars toward the gathering point. They began moving everything else.', 'mind');
       } else {

@@ -5360,3 +5360,174 @@ list. Only where the whole list fits (2560×1440) did pages open right.
   `translate`. No rule changed, so no harness run. In Chromium only: the container has no Firefox. At
   /next/ as `c63ac26`; `browser/codex` passes on the live page. The main address keeps PR
   m1omg/Steliterate#60.
+
+## Every fault on the list (29 Dec; at /next/ only)
+
+The player, 29 Dec: "Fix all the faults stop asking me for every damn thing pls". The faults were the
+ones the notes had gathered (the settlement panel's tabs, offered with the Codex; the findings of the
+12 and 15 Oct checks left open) and those met on the way. Each was measured first, and each has a
+check that fails on the build before.
+
+**What opens, opens at its top**
+
+- **The side panel** is one component whatever is chosen, and kept its scroller where the last thing in
+  it had been left. Now another settlement, world, star or ship opens at its top. Overview and Build
+  are each found where they were left (Overview used to open as far down as the Build list had been
+  scrolled: 400 of 461 px).
+- **An event** straight after another opens at its title (it opened as far down as the one before had
+  been read: on a phone held on its side up to 170 px, the title out of sight), and **W** pressed far
+  down one of the Systems window's lists opens the surveyed worlds at their top.
+- **A question asked at one settlement is not asked at another.** "Really begin the Passage?" (and the
+  drift's, the Horizon form's, the weave's) and "Take it apart?" stood open at the next settlement
+  chosen, one press from being answered there.
+- **By keyboard** the focus goes on from panel to panel: from our settlement to a world without one
+  along the strip of worlds, and to the new panel's title where the thing pressed is gone with its
+  panel. It was lost, and the keys began again from the top of the page.
+
+**The map's buttons say what the map shows.** A system lost while we looked into it sent the map back
+to the galaxy, but the buttons went on saying "System", "Whole system" and "Pause" stayed on the bar,
+and the next star's panel had no "Look inside" until Galaxy was pressed. The engine now says what it
+shows (`onView`), whoever asked for it. A star the galaxy has lost cannot be looked into (its battle
+report, or System with it chosen, opened an empty system until the next turn), and Galaxy pressed right
+after System is obeyed: the map went inside all the same.
+
+**Phones**
+
+- The rail shares its row by what each name asks: "Research" and "Systems" were cut at 320 px,
+  "Research" up to 371.
+- The turn line ("this turn 410k yr · next 410k yr") was cut up to 390 px wide. It is in the narrow
+  letters now, and on two lines where even those do not fit.
+- The pace button names every pace whole beside Sleep (cut up to 375 px): the word "Pace" goes on
+  narrow phones, and a screen reader still says it.
+- The thermal view's key shows. It hung outside the view buttons' panel, whose cut corners clipped it
+  away, so on a phone the colours had no scale.
+
+**On a laptop, on a tablet and at a big interface size, nothing lies over anything.** The interface was
+laid out for a wide screen, and in a narrower window its parts ran under each other. A side panel hid
+the end of the resource bar at 1440 px and narrower (free energy first, Continuity and Taint in the
+Dark Era, Resolve and Dissent as well at 1280). On a tablet the bar's second row lay under the menu
+buttons, and the view buttons over the Record and, held upright, over up to 122 px of End Turn's 320.
+The ages' names on the timeline ran into one another, and the marker of the present struck through
+them. Now what has too little room gives way, by measure:
+
+- The resource bar tightens, then goes without the words beside its icons, then sets the other names
+  small over their numbers, and takes a second row last of all.
+- The menu buttons hang under it, in the same place with a panel open or none.
+- The view buttons keep between the Record and End Turn, as small tiles where they must, and an age
+  whose stretch of the timeline is too short for its name shows its number.
+- What shows over the map for a while keeps to the map: the research and ship prompts, the guide, the
+  banner for a destination, and the messages, which lay over the Record and the Sleep button.
+- **One thing asks at a time.** "Choose on map" pressed in a ship's own prompt left the prompt over the
+  banner, and over the stars to choose from, on a screen of any size. It steps aside now, and is back
+  if the choice is cancelled. Where a prompt and the guide have no room side by side, the guide waits.
+
+**Films sharpen again.** A device that could not keep up drew the film with fewer pixels, and never
+with more again: a slow first few seconds, its pictures still being painted, left the whole film at
+half its sharpness. Two seconds with time to spare now bring it a step back up; a step that proves too
+much goes back down, and after a second failure the film stays as it is, so the picture never pumps.
+
+**The galaxy ages by the years, not by the turn.** Its evaporation (η 18.4 to 21) and the Great Decay
+(η 37.5 to 39) took a chance of their own each turn, so the pace chose the galaxy's fate:
+
+| In 100 systems, by η 21 | before: cast out / into the Heart | now |
+|---|---|---|
+| Slow ×10 | 0 / 0 | 47.2 / 4.2 |
+| the Tide | 46 / 4.6 | 46.6 / 3.3 |
+| Quick ×10 | 97 / 8.1 | 45.9 / 4.5 |
+
+The same share is gone at the same date at every pace now (`goneMeanwhile`, `physics.ts`), about what
+the Tide always gave, and what the Codex says. The worlds of the Great Decay follow the share of
+matter left, as what we build does.
+
+**The Degenerate Age's new stars** went by the turn too, and with them the supernovae that take a
+whole system:
+
+| A game, η 15 to 25 | before: collision stars / merger stars / supernovae | now | brown dwarfs left of 28: before, now |
+|---|---|---|---|
+| Slow ×10 | 1.2 / 1.4 / 0 | 2.0 / 1.6 / 1.0 | 26, 25 |
+| the Tide | 9.5 / 9.4 / 0.7 | 9.8 / 8.9 / 0.7 | 18, 18 |
+| Quick ×10 | 28.3 / 83.3 / 8.8 | 10.1 / 8.4 / 1.0 | 0, 17 |
+
+As many light over the same years at any pace now, and none lights two of a kind in a turn, as before
+(so a slow turn shows fewer). Quick turns see one a tenth as often each, and lose no more systems than
+anyone. A turn kept with a new star has its own years' share, as it had.
+
+**An overdriven Hearth** went by the turn as well: at Quick ×10 it wore out, and drained the galaxy's
+free energy, ten times as fast for the energy it gave, at Slow ×10 a tenth. It wears, drains and fails
+by the time it runs, and its button says by how much (it said "much more energy, steady damage": half
+as much again, 4% a turn at the Tide).
+
+**Rules that did not do what they said**
+
+- **A message from one of the stranger minds could lapse** unanswered after eight turns and end its
+  story for good. It waits now, however long we take, and one that lapsed in an older save opens again
+  as the save loads. A neighbour's still lapses after eight turns, as nobody holds a silence against
+  us, but nothing said so: the message, and the "signals to answer" chip's tip, say until which turn.
+  The history says "It lapsed: we sent no answer" (it read "Answered: lapsed").
+- **Cold thinking on a world flung loose:** Coldminds and Cold Vaults keep for half under a dark sky,
+  and a world adrift from its star has the darkest there is, yet paid in full while its old star
+  still shone.
+- **Taking less from the embers** (a choice in one of the stories) took its quarter from everything a
+  star with a halo gave, a new star or a falling world's light too. It touches only the dark
+  matter's light now, and where to settle counts it, as it counts Halo Siphons.
+- **The Last Star is a new star** to the neighbours who sleep until one lights: it woke none.
+
+**Words that said more than the rules do**
+
+- **Free energy:** the HUD's tip, the forecast and the Codex said that every source and deposit yields
+  less as it falls. It touches the matter that mines, scoops and lifters bring in and the light of
+  black holes' disks, and after the Last Light that of embers, brown dwarfs, pulsars and new stars;
+  the stars still burning, the heat of worlds, fusion, spin and Hawking light are as ever. The words
+  come from the rules' own shares now (`sim/freeenergy.ts`), with how much less, and what our own
+  lifters and overdriven Hearths spend a turn (one Stellar Lifter spends more than a swarm or two,
+  where the forecast blamed the Hunger alone).
+- **Bends now stated in the Codex:** every neutron star still beams, just as brightly all through the
+  Dusk and then ever more faintly until η 27 (a real pulsar goes quiet within some tens of millions
+  of years, one spun up again within tens of billions); only about half the systems leave the
+  evaporating galaxy (really nearly all); worlds are flung loose by passing stars twenty-five times
+  more slowly than they would be; the Dusk's red dwarfs go out evenly over its turns, whatever their
+  mass, four in ten within the first ten billion years (really one in a thousand, the heaviest first);
+  about ten collision stars and nearly as many merger stars light in a galaxy so small that hardly one
+  would (Adams & Laughlin's rates, read again for this), each merger star with the light and life of
+  one of half a Sun; a red dwarf's blue flare comes at a stroke; and a black hole's disk dims at a
+  stroke at the Last Light.
+
+**The autoplayer** (the harness and "Suggest our next step") answers the message above when it has
+what it takes, shutting its Halo Siphons for it; it used to refuse at once, for good, whenever it was
+short that turn.
+
+**Build tools:** vite 8.3.8, `npm audit` clean (three warnings before).
+
+- Saves: nothing changes shape, no `SAVE_VERSION` bump. Generation draws no new dice: every seed's
+  galaxy as before.
+- Checks: `unit/by-the-years`, `unit/answers-wait`, `unit/free-energy`, `unit/film-sharpness`,
+  `browser/panel-tops`, `browser/lost-star` and `browser/hud-fit` (twelve windows from 1920×1080 to
+  761×900, and three phones) are new; `unit/siphons`, `unit/cold-energy`, `unit/ways` and
+  `browser/mobile` (every width from 320 to 430 px) say more.
+- Looked at and left, as they are choices and not faults: at most one collision star and one helium
+  star light a turn (what is alight as a turn ends, by design); a Runaway star can still be cast out
+  (the player's choice, 12 Oct); a neutron star's burst close by was already banked by Burst Catchers
+  in other systems (the old note asking for it is gone).
+- **Harness** (300 games a setting; every game re-rolled):
+
+  | Survive / victories / Degenerate Age turns | before | now |
+  |---|---|---|
+  | Standard | 181 / 69 / 102 | 202 / 74 / 102 |
+  | Harsh | 151 / 29 / 92 | 160 / 41 / 92 |
+  | Begun in the Interregnum (291 reach the Dusk, as before) | 199 / 122 / 120 | 201 / 126 / 121 |
+  | Vacuum metastable | 113 / 113 / 102 | 113 / 113 / 102 (61 The Aeon Seed, 52 The Other Side) |
+  | Vacuum a landscape | 110 / 110 / 102 | 110 / 110 / 102 (61, 37, 12 The Long Thought) |
+  | Vacuum unknown | 134 / 89 / 102 | 144 / 96 / 102 |
+
+  By fate at Standard: decay 114 of 148 (108 before), stable 36 of 81 (29), curvature 52 of 71 (44).
+  How much of it is chance, 300 more seeds say (300 to 599): 205 / 67 / 99 under the old rules, 202 /
+  65 / 99 under the new. Over the 600, 404 survive (386 before) and 139 win (136); 56 games turned
+  from lost to kept and 38 the other way, the edge of chance. Half of what rise there is lies in the
+  stable fate (68 of 164, 59 before), perhaps as worlds flung loose last there, and cold thinking on
+  them costs half now.
+- **Validated:** tsc and the build clean (`index-CELE2Ahc.js`); the playtest (30 and 144 Hz agree to
+  2 parts in 10¹⁵); savecompat on its 11 saves; all 122 unit checks; the 87 browser checks, three at a
+  time, in 22 minutes. One failed there and passes since, a fault of its own: `browser/save-all` read
+  the first import's message, still on screen, as the answer to the second; it waits for its own now.
+  In Chromium only: the container has no Firefox. At /next/ as `@@COMMIT@@`; the main address keeps PR
+  m1omg/Steliterate#60.

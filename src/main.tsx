@@ -147,6 +147,10 @@ const eng = new Engine(stage, {
     view.value = 'galaxy';
     eng.showGalaxy();
   },
+  // (the buttons follow what is shown, a system lost while we look into it too)
+  onView(v) {
+    view.value = v;
+  },
   // the survey reveal: its caption follows it, and its sounds (a flight, a world charted, the way out)
   onReveal(r) {
     const was = revealing.value;

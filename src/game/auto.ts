@@ -4,7 +4,7 @@ import { TECHS } from './data/techs';
 import { WORK_BY_ID, WRITING, WRITING_CONTINUITY } from './data/works';
 import { ERA_BY_ID, logTurnLength, stepTime, turnsUntil } from './eras';
 import { clockCiv, effectivePace, livedShare, paceMatters, starClockTerms, turnStep, turnsUntilYears, upkeepShare } from './sim/flare';
-import { emberShare, haloDrawn, sourceLight, vitalityLoss } from './physics';
+import { emberShare, haloDrawn, siphonsRunning, sourceLight, vitalityLoss } from './physics';
 import {
   answerEvent,
   answerSignal,
@@ -24,6 +24,7 @@ import {
   setDormant,
   setPace,
   setResearch,
+  shutHaloSiphons,
   startWork,
   structureCheck,
 } from './sim/actions';
@@ -31,7 +32,7 @@ import { capacity, reserveCapacity } from './sim/economy';
 import { workCost, workDone, workRequirementMet } from './sim/endings';
 import { DARK_STARVE, continuityLoss } from './sim/continuity';
 import { computeMods, strainFor } from './sim/mods';
-import { patternAnswer } from './sim/minds';
+import { GATHERING, patternAnswer } from './sim/minds';
 import { project } from './sim/projection';
 import { availableTechs, techCost } from './sim/research';
 import { FORTIFY_BONUS, canSettle, fleetUpkeep, launchCost, travelEstimate } from './sim/fleets';
@@ -1222,7 +1223,13 @@ function planSignals(state: GameState) {
     }
     if (s.kind === 'slow_first') choice = 'math';
     if (s.kind === 'dark_reveal1') choice = 'ease';
-    if (s.kind === 'dark_reveal2') choice = 'help';
+    if (s.kind === 'dark_reveal2') {
+      // their message waits: help once we have what it takes, our siphons shut for it (until 29 Dec
+      // it refused them, for good, whenever its siphons ran or it was short that turn)
+      if (civ.matter < GATHERING.matter || civ.energy < GATHERING.energy) continue;
+      if (siphonsRunning(state)) shutHaloSiphons(state);
+      choice = 'help';
+    }
     if (answerSignal(state, s.uid, choice)) answerSignal(state, s.uid, s.choices[s.choices.length - 1].id);
   }
   // (the Unlit speak to the player alone)

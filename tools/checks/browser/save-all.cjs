@@ -63,6 +63,9 @@ run(async () => {
   await openSaves();
   check((await page.locator('.modal .save-slots .list-item').count()) === 0, 'emptied: no slots');
   const importIt = async () => {
+    // (the last import's message is put away first: with a busy machine it was read as this one's answer)
+    await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.click()));
+    await page.waitForFunction(() => !document.querySelector('.toast'));
     const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 30000 }), page.locator('.modal button', { hasText: 'Import save file' }).click()]);
     await chooser.setFiles(file);
     for (let i = 0; i < 40; i++) {

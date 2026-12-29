@@ -71,5 +71,12 @@ if (cold && ember) {
   ce.structures.cold_vault = 1;
   const vault = (c: typeof cc) => -(colonyTurn(s, c, ctxFor(s), 1e9).y.lines.find((x) => /Cold Vault/.test(x.label))!.energy ?? 0);
   near('and so does a Cold Vault', vault(cc), vault(ce) / 2);
+  // and on a world flung loose from its star, whatever star that was (29 Dec): it paid in full there,
+  // where nothing reaches it at all, while a cold dwarf's own worlds paid half
+  s.bodies[ce.bodyId].rogue = true;
+  const r = cmUp(ce);
+  near(`on a world adrift from the ember they cost half too ("${r.label}")`, r.up, b.up / 2);
+  check(/dark sky: half upkeep/.test(r.label), 'and the settlement’s figures say why');
+  near('and the Cold Vault', vault(ce), vault(cc));
 }
 done('COLD ENERGY');

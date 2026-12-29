@@ -10,9 +10,10 @@ import type { Fleet, GameState } from '../../game/types';
 import { signed } from '../fmt';
 import { Icon } from '../Icon';
 import type { IconName } from '../icons';
-import { VIEW_MODES, act, busy, cycleViewMode, engine, following, hudPrefs, isPhone, modal, notify, openBuildFor, phoneMore, rev, selection, setHudPrefs, toggleOrbits, uiZoom, view } from '../store';
+import { VIEW_MODES, act, busy, cycleViewMode, engine, following, hudPrefs, modal, notify, openBuildFor, phone, phoneMore, rev, selection, setHudPrefs, settings, toggleOrbits, uiZoom, view } from '../store';
 import { goToColony, goToFleet } from '../screens/Lists';
 import { isIdleFleet } from '../../game/sim/fleets';
+import { answerBy, unanswered } from '../../game/sim/signals';
 import { effectivePace, flareClock, flareStop, paceMatters, slowPastTheEnd, starClock, turnEndEta, turnEndWhy, turnStep, turnsUntilYears } from '../../game/sim/flare';
 import { thermalRGB } from '../../render/shaders/bodies';
 import { ShipPrompt, shipPrompt } from './ShipPrompt';
@@ -24,37 +25,18 @@ import { RevealCard } from './RevealCard';
 import { Tutorial } from './Tutorial';
 import { sfx } from '../../audio/sfx';
 import { pressable } from '../a11y';
-import { uiFactor } from '../Tip';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { fitSoon, watchFit } from './fit';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { calendarEra } from '../../game/fate';
 
 export function Hud({ s }: { s: GameState }) {
   void rev.value;
   const p = project(s);
-  // where the top bar ends (in the interface's own pixels): on a phone the messages, the map
-  // banner, the prompts and the top bar's details hang from it (styles.css: --hud-end)
-  // (watched for size: the turn line's details open and close without the rest redrawing)
-  useLayoutEffect(() => {
-    const place = () => {
-      const root = document.documentElement.style;
-      // (the resources hang under the top bar, which a phone's turn line makes taller)
-      const c = document.querySelector('.chrono')?.getBoundingClientRect();
-      if (c) root.setProperty('--chrono-end', `${Math.round(c.bottom / uiFactor())}px`);
-      const r = document.querySelector('.resources')?.getBoundingClientRect();
-      if (r) root.setProperty('--hud-end', `${Math.round(r.bottom / uiFactor())}px`);
-    };
-    place();
-    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
-    for (const sel of ['.chrono', '.resources']) {
-      const el = document.querySelector(sel);
-      if (el) watch?.observe(el);
-    }
-    window.addEventListener('resize', place);
-    return () => {
-      watch?.disconnect();
-      window.removeEventListener('resize', place);
-    };
-  }, []);
+  // its parts fitted to the window, at each redraw and as sizes or the layout change (fit.ts)
+  void phone.value;
+  void settings.value;
+  useLayoutEffect(fitSoon);
+  useLayoutEffect(watchFit, []);
   return (
     <>
       <Chronometer s={s} nextYears={p.turnYears} />
@@ -94,39 +76,18 @@ function RailBtn({ icon, label, short, wide, onClick, badge, on, cls }: { icon: 
 
 function Rail({ s }: { s: GameState }) {
   void rev.value; // mutable game state: re-render on every change
-  // (and when the forecasts or the interface size change)
-  void hudPrefs.value;
-  void uiZoom.value;
-  const ref = useRef<HTMLElement>(null);
-  // on a short screen the rail stops above the forecasts and scrolls, so its last buttons
-  // (Save, Menu) are not left under them
-  useLayoutEffect(() => {
-    const fit = () => {
-      const rail = ref.current;
-      if (!rail) return;
-      const below = document.querySelector('.bottom-left');
-      if (isPhone() || !below || document.documentElement.classList.contains('lv')) {
-        rail.style.maxHeight = '';
-        return;
-      }
-      const room = (below.getBoundingClientRect().top - rail.getBoundingClientRect().top - 8) / uiFactor();
-      rail.style.maxHeight = `${Math.max(120, Math.floor(room))}px`;
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  });
-  const unanswered = s.civ.signals.filter((x) => x.arrivedTurn !== null && !x.resolved && x.choices.length).length;
+  void uiZoom.value; // (and when the interface size changes)
+  useLayoutEffect(fitSoon);
   const m = modal.value?.kind;
   const readySettlers = fleets(s).filter((f) => f.at && f.order === 'idle' && f.ships.some((x) => SHIP_BY_ID[x.cls]?.settles)).length;
   return (
-    <nav ref={ref} class="rail panel" aria-label="Civilization">
+    <nav class="rail panel" aria-label="Civilization">
       <RailBtn icon="research" label={`Research${s.civ.researching ? '' : ': nothing chosen'}`} short="Research" on={m === 'research'} badge={s.civ.researching ? 0 : 1} onClick={() => (modal.value = { kind: 'research' })} />
       <RailBtn icon="colony" label={`Systems: our settlements and every surveyed world${calendarEra(s) === 'degenerate' ? ', and the collision stars' : ''}`} short="Systems" on={m === 'settlements'} onClick={() => (modal.value = { kind: 'settlements' })} />
       <RailBtn icon="fleet" label="Fleets" short="Fleets" on={m === 'fleets'} badge={readySettlers} onClick={() => (modal.value = { kind: 'fleets' })} />
       <RailBtn icon="threads" label="Threads: the kinds of mind you are made of" short="Threads" on={m === 'threads'} onClick={() => (modal.value = { kind: 'threads' })} />
       <RailBtn icon="doctrines" label="Charters: the book of laws" short="Laws" wide="Charters" on={m === 'charters'} onClick={() => (modal.value = { kind: 'charters' })} />
-      <RailBtn icon="diplomacy" label="Signals: the other minds" short="Signals" on={m === 'signals'} badge={unanswered} onClick={() => (modal.value = { kind: 'signals' })} />
+      <RailBtn icon="diplomacy" label="Signals: the other minds" short="Signals" on={m === 'signals'} badge={unanswered(s).length} onClick={() => (modal.value = { kind: 'signals' })} />
       <RailBtn icon="log" label="The Record" short="Record" on={m === 'log'} onClick={() => (modal.value = { kind: 'log' })} />
       {/* (phones: Codex and Save through Menu, to leave the others room for their names) */}
       <RailBtn icon="info" label="Codex: how to play, and how the universe ends" short="Codex" cls="rail-menu-only" on={m === 'codex'} onClick={() => (modal.value = { kind: 'codex' })} />
@@ -138,6 +99,7 @@ function Rail({ s }: { s: GameState }) {
 
 function BottomLeft({ s }: { s: GameState }) {
   void rev.value; // mutable game state: re-render on every change
+  useLayoutEffect(fitSoon);
   const ui = hudPrefs.value;
   const all = s.civ.forecasts;
   // every one not closed, in a list that scrolls (26 Oct, the player: "forecasts should also be scrollable")
@@ -360,7 +322,7 @@ function TurnBox({ s, p }: { s: GameState; p: Projection }) {
         </div>
         {/* phones: the pace as one button, its choices (each explained) in a list over the map */}
         <div class="row pace-phone">
-          <button class={`btn small pace-pick ${paceMenu ? 'on' : ''}`} aria-expanded={paceMenu} onClick={() => { sfx('click'); setPaceMenu(!paceMenu); }}>
+          <button class={`btn small pace-pick ${paceMenu ? 'on' : ''}`} aria-label={`Pace: ${PACE_LABEL[eff] ?? eff}`} aria-expanded={paceMenu} onClick={() => { sfx('click'); setPaceMenu(!paceMenu); }}>
             <span class="faint">Pace</span> {PACE_LABEL[eff] ?? eff} <Icon name={paceMenu ? 'minus' : 'plus'} />
           </button>
           {sleepBtn()}
@@ -412,6 +374,8 @@ function TurnBox({ s, p }: { s: GameState; p: Projection }) {
 
 function ViewSwitch({ s }: { s: GameState }) {
   void rev.value; // mutable game state: re-render on every change
+  useLayoutEffect(fitSoon);
+  const thermal = hudPrefs.value.viewMode === 2;
   const home = () => {
     const cap = s.civ.capitalId ? s.colonies[s.civ.capitalId] : null;
     const id = cap?.systemId ?? s.civ.homeSystemId;
@@ -423,54 +387,68 @@ function ViewSwitch({ s }: { s: GameState }) {
     engine()?.select(id);
   };
   const sel = selection.value;
-  const selSystem = sel ? (sel.kind === 'system' ? sel.id : sel.kind === 'body' ? s.bodies[sel.id]?.systemId : sel.kind === 'fleet' ? s.fleets[sel.id]?.at : null) : null;
+  const selAt = sel ? (sel.kind === 'system' ? sel.id : sel.kind === 'body' ? s.bodies[sel.id]?.systemId : sel.kind === 'fleet' ? s.fleets[sel.id]?.at : null) : null;
+  const selSystem = selAt && !s.systems[selAt]?.gone ? selAt : null; // (a star the galaxy has lost has no inside: its panel says "gone")
   return (
-    <div class="viewswitch panel">
-      <button class={`btn small ${view.value === 'galaxy' ? 'primary' : ''}`} aria-label="Galaxy" onClick={() => { view.value = 'galaxy'; engine()?.showGalaxy(); }} data-tip="The Coalescence">
-        <Icon name="galaxy" /> <span class="vs-label">Galaxy</span>
-      </button>
-      <button
-        class={`btn small ${view.value === 'system' ? 'primary' : ''}`}
-        disabled={!selSystem && view.value !== 'system'}
-        onClick={() => {
-          if (selSystem) {
-            view.value = 'system';
-            engine()?.showSystem(selSystem);
-          }
-        }}
-        data-tip="Look closer at the selected system (or double-click it)"
-        aria-label="System"
-      >
-        <Icon name="system" /> <span class="vs-label">System</span>
-      </button>
-      <button class="btn small ghost" aria-label="Home" onClick={home} data-tip="Back to your capital (H)">
-        <Icon name="colony" /> <span class="vs-label">Home</span>
-      </button>
-      <button
-        class={`btn small ghost ${hudPrefs.value.viewMode ? 'on' : ''}`}
-        onClick={() => { sfx('click'); cycleViewMode(); }}
-        data-tip={`${VIEW_MODES[hudPrefs.value.viewMode].tip}\nClick (or V) for the next view: ${VIEW_MODES.map((m) => m.label).join(' → ')}.`}
-        aria-label={`View: ${VIEW_MODES[hudPrefs.value.viewMode].label}`}
-      >
-        <Icon name="survey" /> <span class="vs-label">{VIEW_MODES[hudPrefs.value.viewMode].label}</span>
-      </button>
-      {following.value?.kind === 'fleet' && s.fleets[following.value.id] && (
-        <button class="btn small ghost on" onClick={() => { sfx('click'); engine()?.unfollow(); }} data-tip="The view follows this fleet. Click to let go." aria-label="Stop following">
-          <Icon name="fleet" /> <span class="vs-label">{s.fleets[following.value.id].name}</span> <Icon name="close" />
+    <>
+      <div class="viewswitch panel">
+        <button class={`btn small ${view.value === 'galaxy' ? 'primary' : ''}`} aria-label="Galaxy" onClick={() => { view.value = 'galaxy'; engine()?.showGalaxy(); }} data-tip="The Coalescence">
+          <Icon name="galaxy" /> <span class="vs-label">Galaxy</span>
         </button>
-      )}
-      {view.value === 'system' && (
-        <>
-          <button class={`btn small ghost ${hudPrefs.value.orbitsPaused ? 'on' : ''}`} onClick={() => { sfx('click'); toggleOrbits(); }} data-tip={hudPrefs.value.orbitsPaused ? 'Set the worlds moving again (P)' : 'Hold the worlds still in their orbits (P)'}>
-            <Icon name="clock" /> <span class="vs-label">{hudPrefs.value.orbitsPaused ? 'Play' : 'Pause'}</span>
+        <button
+          class={`btn small ${view.value === 'system' ? 'primary' : ''}`}
+          disabled={!selSystem && view.value !== 'system'}
+          onClick={() => {
+            if (selSystem) {
+              view.value = 'system';
+              engine()?.showSystem(selSystem);
+            }
+          }}
+          data-tip="Look closer at the selected system (or double-click it)"
+          aria-label="System"
+        >
+          <Icon name="system" /> <span class="vs-label">System</span>
+        </button>
+        <button class="btn small ghost" aria-label="Home" onClick={home} data-tip="Back to your capital (H)">
+          <Icon name="colony" /> <span class="vs-label">Home</span>
+        </button>
+        <button
+          class={`btn small ghost ${hudPrefs.value.viewMode ? 'on' : ''}`}
+          onClick={() => { sfx('click'); cycleViewMode(); }}
+          data-tip={`${VIEW_MODES[hudPrefs.value.viewMode].tip}\nClick (or V) for the next view: ${VIEW_MODES.map((m) => m.label).join(' → ')}.`}
+          aria-label={`View: ${VIEW_MODES[hudPrefs.value.viewMode].label}`}
+        >
+          <Icon name="survey" /> <span class="vs-label">{VIEW_MODES[hudPrefs.value.viewMode].label}</span>
+        </button>
+        {following.value?.kind === 'fleet' && s.fleets[following.value.id] && (
+          <button class="btn small ghost on" onClick={() => { sfx('click'); engine()?.unfollow(); }} data-tip="The view follows this fleet. Click to let go." aria-label="Stop following">
+            <Icon name="fleet" /> <span class="vs-label">{s.fleets[following.value.id].name}</span> <Icon name="close" />
           </button>
-          <button class="btn small ghost" onClick={() => { sfx('click'); engine()?.frameSystem(); }} data-tip="See the whole system (lets go of a followed world)" aria-label="See the whole system">
-            <Icon name="focus" /> <span class="vs-label">Whole system</span>
-          </button>
-        </>
+        )}
+        {view.value === 'system' && (
+          <>
+            <button class={`btn small ghost ${hudPrefs.value.orbitsPaused ? 'on' : ''}`} onClick={() => { sfx('click'); toggleOrbits(); }} data-tip={hudPrefs.value.orbitsPaused ? 'Set the worlds moving again (P)' : 'Hold the worlds still in their orbits (P)'}>
+              <Icon name="clock" /> <span class="vs-label">{hudPrefs.value.orbitsPaused ? 'Play' : 'Pause'}</span>
+            </button>
+            <button class="btn small ghost" onClick={() => { sfx('click'); engine()?.frameSystem(); }} data-tip="See the whole system (lets go of a followed world)" aria-label="See the whole system">
+              <Icon name="focus" />{' '}
+              <span class="vs-label">
+                <span class="rl-wide">Whole system</span>
+                <span class="rl-short">Whole</span>
+              </span>
+            </button>
+          </>
+        )}
+        {thermal && <ThermalLegend />}
+      </div>
+      {/* where the buttons are small tiles (phones, narrow windows) the key has a panel of its own: hung
+          from theirs, their panel's cut corners clipped it away */}
+      {thermal && (
+        <div class="thermal-key panel">
+          <ThermalLegend />
+        </div>
       )}
-      {hudPrefs.value.viewMode === 2 && <ThermalLegend />}
-    </div>
+    </>
   );
 }
 
@@ -495,7 +473,7 @@ function ThermalLegend() {
       <div class="tl-bar" style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }} />
       <div class="tl-ticks mono">
         {TICKS.map(([t, label]) => (
-          <span key={label} style={{ left: `${t * 100}%` }}>
+          <span key={label} style={t === 1 ? { right: '-8px', transform: 'none' } : { left: `${t * 100}%` }}>
             {label}
           </span>
         ))}
@@ -508,14 +486,20 @@ function ThermalLegend() {
 const idleColonies = (s: GameState) => colonies(s).filter((c) => isIdle(s, c));
 const readySettlers = (s: GameState) => fleets(s).filter((f) => f.at && f.order === 'idle' && f.ships.some((x) => SHIP_BY_ID[x.cls]?.settles));
 const idleShips = (s: GameState) => fleets(s).filter((f) => isIdleFleet(f) && !f.ships.some((x) => SHIP_BY_ID[x.cls]?.settles));
-const unansweredSignals = (s: GameState) => s.civ.signals.filter((x) => x.arrivedTurn !== null && !x.resolved && x.choices.length).length;
+/** When the first of the messages waiting for an answer lapses (those of the stranger minds never do). */
+function firstLapse(s: GameState): string {
+  const by = Math.min(...unanswered(s).map((x) => answerBy(x) ?? Infinity));
+  if (!isFinite(by)) return 'Open Signals.';
+  const left = by - s.turn;
+  return `Open Signals. ${unanswered(s).length > 1 ? 'The first of them' : 'It'} lapses unanswered when ${left > 0 ? `turn ${by} ends, ${left} turn${left === 1 ? '' : 's'} from now` : 'this turn ends'}.`;
+}
 
 /** Things worth a look before ending the turn (the to-do chips); each one takes you there. */
 function todoItems(s: GameState): { text: string; tip: string; go: () => void }[] {
   const idle = idleColonies(s);
   const settlers = readySettlers(s);
   const ships = idleShips(s);
-  const unanswered = unansweredSignals(s);
+  const signals = unanswered(s).length;
   const todo: { text: string; tip: string; go: () => void }[] = [];
   if (!s.civ.researching) todo.push({ text: 'Research paused', tip: s.civ.work ? 'All our insight goes into the Great Work. Open the research web to study something beside it.' : 'Nothing is being researched. Open the research web.', go: () => (modal.value = { kind: 'research' }) });
   if (idle.length)
@@ -533,7 +517,7 @@ function todoItems(s: GameState): { text: string; tip: string; go: () => void }[
     });
   if (settlers.length) todo.push({ text: `${settlers.length} settler${settlers.length > 1 ? 's' : ''} waiting`, tip: 'Choose a world to settle.', go: () => (modal.value = { kind: 'fleets' }) });
   if (ships.length) todo.push({ text: `${ships.length} ship${ships.length > 1 ? 's' : ''} idle`, tip: `${ships.map((f) => f.name).join(', ')}. Click to go to the next one; Fortify or Hold stops the asking.`, go: () => nextIdleShip(s, ships) });
-  if (unanswered) todo.push({ text: `${unanswered} signal${unanswered > 1 ? 's' : ''} to answer`, tip: 'Open Signals.', go: () => (modal.value = { kind: 'signals' }) });
+  if (signals) todo.push({ text: `${signals} signal${signals > 1 ? 's' : ''} to answer`, tip: firstLapse(s), go: () => (modal.value = { kind: 'signals' }) });
   return todo;
 }
 
@@ -562,7 +546,7 @@ export function nextTodo(s: GameState) {
         shipPrompt.value = f.id;
       },
     });
-  if (unansweredSignals(s)) steps.push({ key: 'signals', go: () => (modal.value = { kind: 'signals' }) });
+  if (unanswered(s).length) steps.push({ key: 'signals', go: () => (modal.value = { kind: 'signals' }) });
   if (!steps.length) {
     notify('Nothing is waiting on you this turn.');
     return;

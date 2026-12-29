@@ -2,7 +2,7 @@ import { STRUCTURE_BY_ID, type StructureDef } from '../data/structures';
 import { szilardYield } from './szilard';
 import { FORMS, HORIZON_PACE, HORIZON_UPKEEP, WEAVE_PACE, WEAVE_ROOM, WEAVE_UPKEEP, horizonRoom } from '../data/forms';
 import { THREAD_DEFS } from '../data/threads';
-import { frozenHard, hawkingLight, insolation, siphonsRunning, sourceLight, tooColdForOpenAir } from '../physics';
+import { frozenHard, gfeMatter, hawkingLight, insolation, siphonsRunning, sourceLight, tooColdForOpenAir, type SourceInfo } from '../physics';
 import type { Colony, GameState, ThreadId, YieldBreakdown, YieldLine } from '../types';
 import { THREADS } from '../types';
 import { THAW_ROOM, scorched, thawed } from './flare';
@@ -126,6 +126,25 @@ export interface ColonyTurn {
   depletion: number; // matter extracted from the body's finite deposits
 }
 
+/** What a Hearth in overdrive gives, with all the settlement gathers beside it; what a turn at the Tide so wears it (0 to 1; it heals 0.02 a turn out of it); and the damage past which it may fail. */
+export const OVERDRIVE_YIELD = 1.5;
+export const OVERDRIVE_WEAR = 0.04;
+export const OVERDRIVE_FAILS = 0.5;
+
+/** What we leave the embers of the dark matter they burn, where we chose to take less of it (minds.ts): a quarter less for us. */
+export const EMBER_RESTRAINT = 0.75;
+
+/**
+ * The light a collector gathers of a star's (`light`): the dark matter an ember burns counts twice
+ * while our Halo Siphons run, and a quarter less where we take less from the embers. Both touch
+ * only what the dark matter gives (`SourceInfo.dark`), never a world falling into the star, nor a
+ * new star lit where an ember was (until 29 Dec the quarter less was taken of those too).
+ */
+export function lightGathered(state: GameState, light: SourceInfo): number {
+  const dark = light.dark ?? 0;
+  return light.light - dark + dark * (siphonsRunning(state) ? 2 : 1) * (state.civ.flags.ember_restraint ? EMBER_RESTRAINT : 1);
+}
+
 function focusMul(c: Colony, key: 'energy' | 'matter' | 'industry' | 'insight' | 'accord'): number {
   if (c.focus === 'balanced') return 1;
   if (c.focus === key) return key === 'accord' ? 1.4 : key === 'energy' || key === 'matter' ? 1.25 : 1.3;
@@ -145,7 +164,7 @@ export function colonyTurn(state: GameState, c: Colony, ctx: TurnContext, matter
   const blackout = flags.has('charter:blackout') ? 0.9 : 1;
   const out = dormant ? 0 : morale * wake * blackout;
   const taintBoost = 1 + civ.taint / 200;
-  const overdrive = c.overdrive ? 1.5 : 1;
+  const overdrive = c.overdrive ? OVERDRIVE_YIELD : 1;
   const pf = ctx.paceFactor;
   // (after the Last Light every source gives more: LATE_YIELD)
   const late = lateYield(state);
@@ -164,11 +183,11 @@ export function colonyTurn(state: GameState, c: Colony, ctx: TurnContext, matter
   let depletion = 0;
 
   const light = sourceLight(state, sys, ctx.years, isFinite(ctx.L) ? ctx.L : 0);
-  // Halo Siphons, while they run, double the dark matter an ember burns (not a world falling into it)
-  const siphoned = siphonsRunning(state) && sys.primary.halo && calendarEra(state) === 'degenerate' ? (light.dark ?? 0) : 0;
-  // under a dark sky (a star with no light left to give) cold computing is cheaper: erasing a bit
-  // costs kT ln 2, and nothing is colder than the dark, so Coldminds and Cold Vaults keep for half
-  const darkSky = light.light <= 0;
+  const gathered = lightGathered(state, light);
+  // under a dark sky (a star with no light left to give, or a world adrift from its star) cold
+  // computing is cheaper: erasing a bit costs kT ln 2, and nothing is colder than the dark, so
+  // Coldminds and Cold Vaults keep for half (a world flung loose paid in full until 29 Dec)
+  const darkSky = !!body.rogue || light.light <= 0;
 
   // ---- populations
   const strain = {} as Record<ThreadId, Strain>;
@@ -241,7 +260,7 @@ export function colonyTurn(state: GameState, c: Colony, ctx: TurnContext, matter
     }
     return room > 0 ? Math.max(0.1, have / room) : 1;
   };
-  const gfeMatter = 0.4 + 0.6 * state.gfe;
+  const gfeShare = gfeMatter(state.gfe);
   let spinLeft = sys.primary.spin;
   for (const [id, n] of Object.entries(c.structures)) {
     const d: StructureDef | undefined = STRUCTURE_BY_ID[id];
@@ -254,10 +273,9 @@ export function colonyTurn(state: GameState, c: Colony, ctx: TurnContext, matter
       switch (d.energy.mode) {
         case 'light':
           // (an ordinary collector built at a brown dwarf before it was known to gather nothing there)
-          e = d.notAt?.includes(sys.primary.kind) ? 0 : a * (siphoned ? light.light + siphoned : light.light) * (body.rogue ? 0 : 1);
+          e = d.notAt?.includes(sys.primary.kind) ? 0 : a * gathered * (body.rogue ? 0 : 1);
           // arrays on the surface get the light where the world is (inverse square); orbital collectors do not care
           if (d.id === 'solar_array') e *= insolation(state, body);
-          if (civ.flags.ember_restraint && sys.primary.halo && calendarEra(state) === 'degenerate') e *= 0.75;
           break;
         case 'geo':
           e = a * body.coreHeat;
@@ -312,11 +330,11 @@ export function colonyTurn(state: GameState, c: Colony, ctx: TurnContext, matter
       e *= pf * late * overdrive * focusMul(c, 'energy') * taintBoost;
     }
     let mt = 0;
-    if (d.matterYield) mt += d.matterYield * n * body.richness * gfeMatter;
-    if (d.hydrogenYield) mt += d.hydrogenYield * n * body.hydrogen * gfeMatter;
+    if (d.matterYield) mt += d.matterYield * n * body.richness * gfeShare;
+    if (d.hydrogenYield) mt += d.hydrogenYield * n * body.hydrogen * gfeShare;
     // the Twilight Interregnum's Gas Scoop: the galaxy's gas, while a nebula is within reach
-    if (d.gasYield) mt += d.gasYield * n * gasLeft(ctx.years) * (nebulaNear(state, state.systems[c.systemId]) ? 1 : 0) * gfeMatter;
-    if (d.lift && !away) mt += d.lift * n * gfeMatter;
+    if (d.gasYield) mt += d.gasYield * n * gasLeft(ctx.years) * (nebulaNear(state, state.systems[c.systemId]) ? 1 : 0) * gfeShare;
+    if (d.lift && !away) mt += d.lift * n * gfeShare;
     if (mt) {
       // only its own focus touches matter: the others leave it as it was; in the Thinning there
       // is that much less of it to bring in (thinning.ts)

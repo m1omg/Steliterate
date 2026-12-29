@@ -9,7 +9,7 @@
 
 import type { GameState, StarSystem, Survivor } from '../types';
 import { calendarEra } from '../fate';
-import { CLAIM_SPEED, MAX_CLAIMS, claimedStars } from './claims';
+import { CLAIM_SPEED, MAX_CLAIMS, NEW_STARS, claimedStars } from './claims';
 import { sendSignal } from './signals';
 import { pactsWith } from './pacts';
 import { distanceToThem, inStep, lightAt, voice } from './survivors';
@@ -28,7 +28,6 @@ export const BREACHES = 2;
 /** Spin a civilization at a hole draws a turn in the Black Hole Age, per person at full health. */
 export const SPIN_DRAW = 0.04;
 
-const NEW_STARS = new Set(['collision_star', 'helium_star', 'helium_giant']);
 const COLD = new Set(['barren', 'ice', 'ocean_ice']);
 
 /** A new star burning near them with a cold world free to wait by: what wakes the sleepers. */

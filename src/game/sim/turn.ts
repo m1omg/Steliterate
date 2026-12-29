@@ -23,11 +23,12 @@ import { spareYield, type SpareYield } from './spare';
 import { finishQueued } from './queue';
 import { governorQueue } from './governor';
 import { coolAccord } from './accord';
-import { MATTER_AS_ENERGY, capacity, clockShare, colonyTurn, latticeAlienation, reserveCapacity, upkeepOf, type TurnContext } from './economy';
+import { MATTER_AS_ENERGY, OVERDRIVE_FAILS, OVERDRIVE_WEAR, capacity, clockShare, colonyTurn, latticeAlienation, reserveCapacity, upkeepOf, type TurnContext } from './economy';
 import { checkEndings, workDone } from './endings';
 import { pruneFinds, queueEvent, rollRandomEvent } from './events';
 import { advanceFleets, autoExplore, createColony, deepFor, destroyColony, fleetUpkeep, repairFleets, surveyWhereStationed, updateDetection } from './fleets';
 import { updateForecasts } from './forecast';
+import { OVERDRIVE_GFE } from './freeenergy';
 import { wakeArchivedEchoes } from './archive';
 import { clearStarClock, effectivePace, flareData, livedShare, scorched, turnStep, upkeepShare } from './flare';
 import { firstSwarm, swarmsHunt, updateHunger } from './hunger';
@@ -284,7 +285,7 @@ export function* turnSlices(state: GameState): Generator<void, TurnResult, void>
   yield* each((c) => {
     c.ctx = { years: state.years, L: step.turnLength, logL, paceFactor, upkeepShare: upkeep, mods: c.mods };
     economy(state, c);
-    overdriveAccidents(state);
+    overdriveAccidents(state, paceFactor);
     starvation(state, c);
     researchAndWorks(state, c);
   });
@@ -334,7 +335,7 @@ export function* turnSlices(state: GameState): Generator<void, TurnResult, void>
   const from = state.years;
   // while Halo Siphons run, the halo falls twice as fast: its clock gains this turn's years again
   if (ids.some((id) => t[id].siphoning)) drainHalo(state, from, step.years);
-  const notes = withRng(state, (rng) => evolveUniverse(state, from, step.years, () => rng.next()));
+  const notes = withRng(state, (rng) => evolveUniverse(state, from, step.years, () => rng.next(), paceFactor));
   // matter stable: the heaviest dead stars explode, everything turns to iron, then tunnels into black holes (no draw)
   notes.push(...deepTime(state, state.eta, step.eta));
   // and late in the Dark Era a cloud out of nothing collapses, lights and goes out (fluctuations.ts)
@@ -519,8 +520,10 @@ function economy(state: GameState, t: CivTurn) {
       b.hydrogen = Math.max(0, b.hydrogen - y.depletion * 0.0004);
     }
     if (c.overdrive) {
-      c.damage = Math.min(1, c.damage + 0.04);
-      state.gfe = Math.max(0.05, state.gfe - 0.0002);
+      // (by the time it runs, as what it gives; until 29 Dec by the turn, so Quick ×10 wore it out for a
+      // tenth of the energy, and Slow ×10 gave ten turns' for one turn's wear)
+      c.damage = Math.min(1, c.damage + OVERDRIVE_WEAR * ctx.paceFactor);
+      state.gfe = Math.max(0.05, state.gfe - OVERDRIVE_GFE * ctx.paceFactor);
     } else c.damage = Math.max(0, c.damage - 0.02);
     for (const [id, n] of Object.entries(c.structures)) {
       const d = STRUCTURE_BY_ID[id];
@@ -559,11 +562,11 @@ function economy(state: GameState, t: CivTurn) {
   if (!civ.dormant) for (const c of colonies(state)) if (c.governor && !c.queue.length) governorQueue(state, c, ctx);
 }
 
-/** An overdriven Hearth may fail and wreck what it powers. */
-function overdriveAccidents(state: GameState) {
+/** An overdriven Hearth may fail and wreck what it powers, the likelier the longer the turn (`share`: the Tide turns it covers). */
+function overdriveAccidents(state: GameState, share: number) {
   withRng(state, (rng) => {
     for (const c of colonies(state)) {
-      if (c.overdrive && c.damage > 0.5 && rng.chance(c.damage * 0.25)) {
+      if (c.overdrive && c.damage > OVERDRIVE_FAILS && rng.chance(1 - Math.pow(1 - c.damage * 0.25, share))) {
         const keys = Object.keys(c.structures).filter((k) => STRUCTURE_BY_ID[k]?.energy);
         if (keys.length) {
           const k = rng.pick(keys);

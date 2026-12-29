@@ -50,11 +50,11 @@ export function deliverSignals(state: GameState): Signal[] {
       log(state, `Signal: ${s.title}${ageText}`, 'mind');
     }
   }
-  // old unanswered messages lapse (the Unlit's wait for an answer)
+  // old unanswered messages lapse (those that carry a longer conversation wait for an answer)
   for (const s of state.civ.signals) {
-    if (s.arrivedTurn !== null && !s.resolved && state.turn - s.arrivedTurn > 8 && !waitsForAnswer(s)) s.resolved = 'lapsed';
+    if (s.arrivedTurn !== null && !s.resolved && state.turn > (answerBy(s) ?? Infinity)) s.resolved = 'lapsed';
   }
-  // the oldest go, except an Unlit message still waiting for its answer
+  // the oldest go, except one still waiting for its answer
   if (state.civ.signals.length > 160) {
     const cut = state.civ.signals.length - 160;
     const keep = state.civ.signals.slice(0, cut).filter((s) => waitsForAnswer(s) && !s.resolved);
@@ -64,11 +64,23 @@ export function deliverSignals(state: GameState): Signal[] {
 }
 
 /**
- * A message that waits until it is answered, however long that takes: the Unlit's, which carry
- * their whole conversation (an 8-turn lapse left their request unanswerable for good).
+ * A message that waits until it is answered, however long that takes: one from the Unlit or the Slow
+ * Ones, which carries their whole conversation. (An 8-turn lapse left it unanswerable for good: the
+ * Unlit's until 11 Oct, the Slow Ones' until 29 Dec.)
  */
 export function waitsForAnswer(s: Signal): boolean {
-  return s.from === 'dark' && (s.choices?.length ?? 0) > 0;
+  return (s.from === 'dark' || s.from === 'slow') && (s.choices?.length ?? 0) > 0;
+}
+
+/** The messages that have reached us and still want an answer. */
+export const unanswered = (state: GameState): Signal[] => state.civ.signals.filter((s) => s.arrivedTurn !== null && !s.resolved && s.choices.length > 0);
+
+/** How many turns after the one it arrives on a message still takes an answer. */
+export const ANSWER_TURNS = 8;
+
+/** The last turn on which we can answer a message, before it lapses: null for one that needs no answer, waits for good, or is still on its way. */
+export function answerBy(s: Signal): number | null {
+  return s.arrivedTurn === null || !(s.choices?.length ?? 0) || waitsForAnswer(s) ? null : s.arrivedTurn + ANSWER_TURNS;
 }
 
 export function signalAge(state: GameState, s: Signal): number {

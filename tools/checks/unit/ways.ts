@@ -81,6 +81,13 @@ const degenerate = play(8919, (s) => s.era === 'degenerate' && s.eta >= 17.6);
   const w = tsys.bodies.map((id) => t.bodies[id]).find((x) => x && !x.dissolved && !x.colonyId)!;
   createColony(t, w, { echoes: 1 });
   check(!wakeForNewStar(t, tv), 'if we got there first, it is not theirs to race for');
+  // the Last Star is a new star too (29 Dec: until then it woke no one)
+  const u = clone(degenerate);
+  const uv = only(u, 'dormant');
+  const usys = u.systems[sys.id];
+  light(u, usys);
+  Object.assign(usys.primary, { kind: 'dark_star', diesAt: 1e25 });
+  check(wakeForNewStar(u, uv) && uv.claim?.systemId === sys.id, 'the Last Star wakes them as any new star does');
 }
 
 // ---------------------------------------------------------------- the Tessellate, to the letter

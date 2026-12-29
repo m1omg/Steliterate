@@ -170,7 +170,8 @@ export function migrate(s: GameState): GameState {
   surveyWhereStationed(s);
   // two clusters of one name, and their two Wells (26 Oct): each its own name, in the saves too
   distinctNames(s);
-  // the Unlit's messages wait for an answer now (11 Oct): one that lapsed before opens again
+  // the Unlit's messages wait for an answer now (11 Oct), and the Slow Ones' (29 Dec): one that
+  // lapsed before opens again (only its answer moves their story on, so nothing has passed it by)
   for (const sig of s.civ.signals) if (sig.resolved === 'lapsed' && waitsForAnswer(sig)) sig.resolved = null;
   // a Last Star lit by the old rule (before 12 Oct) burned out within a turn: it lights again,
   // while matter lasts, and its event offers its clock (the player's choice)

@@ -75,8 +75,9 @@ echo) and the Long Dusk's film at the Last Gas in a game begun in the Interregnu
 as the Long Dusk (`76a35e7`, at /next/ on 7 Nov), the Dark Era's six that follow it (`7c2e3df`,
 at /next/ on 14 Nov, after the player saw and heard its films: "Go for it."), and the vacuum's falls
 as defeats with a new ending, The Other Side (`a52daf4`, at /next/ on 29 Dec, after its four
-previews: "Go for it"), and every Codex page opening at its title (`c63ac26`, the same day: "Yes, fix
-the Codex"). A fix wanted at the main address is made on a branch from `main`.
+previews: "Go for it"), every Codex page opening at its title (`c63ac26`, the same day: "Yes, fix
+the Codex"), and every fault on the list (`@@COMMIT@@`, the same day: "Fix all the faults stop asking me
+for every damn thing pls"). A fix wanted at the main address is made on a branch from `main`.
 The player asked me to open and merge these myself, every time, once a batch is
 validated ("Always. You merge pls.", 9 Oct). The old live branch stays behind `main`: never push
 an older commit to it, as Pages builds it too and would put the older build live.
@@ -109,6 +110,11 @@ Read these before changing anything:
 
 ## Rules that are easy to break
 
+- **Faults are fixed, not offered** (29 Dec, the player: "Fix all the faults stop asking me for every
+  damn thing pls"). Something that does not do what it says, or a small thing plainly wrong: fix it in
+  the batch at hand, with a check, ship it to /next/, and say so afterwards in a line. Still the
+  player's to choose: new features, a change of the balance or the design, what a film or a track is
+  like (previews first), the discuss-first list, going to the main address.
 - **Spoiler-light answers.** Never spoil the Lattice's story or ending, or the stranger minds.
 - **Saves are sacred.** Only add optional fields or compute things live; small counters go in
   `civ.flags`. Every load runs `migrate()` in `src/game/save.ts`. When saved state changes
@@ -116,6 +122,8 @@ Read these before changing anything:
   `tools/saves/`.
 - **Seeds are sacred too.** Generation must consume the RNG exactly as before, or every seed's
   galaxy changes.
+- **What the universe does goes by the years, never by the turn:** a chance taken once a turn lets the
+  pace choose the outcome (`goneMeanwhile` in `physics.ts`, `ctx.paceFactor`; `unit/by-the-years`).
 - **Balance:** run the harness whenever rules change and report the numbers.
 - **Discuss first:** a Lattice rework, deeper diplomacy, or other civilizations beyond what was
   asked.
@@ -125,7 +133,8 @@ Read these before changing anything:
   single-quoted string and breaks the build.
 - **Low vision and the keyboard** (9 Oct): a clickable row is `{...pressable(fn)}` (`a11y.ts`),
   never a bare `onClick` on a div; a new HUD part needs its place in the magnifier mode's column
-  (the `html.lv` block at the end of `styles.css`). Browser checks `a11y`, `lowvision`, `translate`.
+  (the `html.lv` block at the end of `styles.css`) and among the parts that give way to each other in a
+  narrower window (`src/ui/hud/fit.ts`). Browser checks `a11y`, `lowvision`, `translate`, `hud-fit`.
 
 ## Validate every batch
 
@@ -221,4 +230,8 @@ Vacuum"), `--vacuum=landscape` 186 / 69 (117 "The Final State"), `--vacuum=unkno
 vacuum's falls as defeats, and The Other Side (27 Dec, at /next/ only since 29 Dec): Stable,
 Harsh and begun in the Interregnum the same, line for line; `--vacuum=higgs` 113 / 113 (67 The Aeon
 Seed, 46 The Other Side), `--vacuum=landscape` 110 / 110 (67, 34, and 9 The Long Thought),
-`--vacuum=unknown` 134 / 89.
+`--vacuum=unknown` 134 / 89. Every fault on the list (29 Dec, at /next/ only): 202 / 74 / 102; by
+fate decay 114 / 148, stable 36 / 81, curvature 52 / 71; Harsh 160 / 41 / 92; begun in the
+Interregnum 201 / 126 / 121, 291 reaching the Dusk; `--vacuum=higgs` 113 / 113, `--vacuum=landscape`
+110 / 110, `--vacuum=unknown` 144 / 96. On seeds 300 to 599 202 / 65, the old rules 205 / 67: over
+the 600, 404 / 139 against 386 / 136, the edge of chance.

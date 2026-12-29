@@ -188,7 +188,10 @@ range, **standing** (0 to 100) and a rotating **demand**.
   in energy each turn. Research can be paused: the draw stops, and half of each turn's
   insight is banked and carried into the next project, as is any overflow or found knowledge.
   Pausing is how a starving civilization buys a few turns; it is never free.
-* **Galactic free energy** (100% at the start) scales every source and deposit for everyone.
+* **Galactic free energy** (100% at the start) scales, for everyone, the matter that mines, scoops
+  and Stellar Lifters bring in, the light of black holes' disks, and after the Last Light that of
+  embers, brown dwarfs, pulsars and new stars, which also light less often (`gfeMatter`, `gfeDead`
+  and `gfeNew` in `physics.ts`). Burning stars, core heat, fusion, spin and Hawking light are as ever.
   The Hunger spends it, and so does anyone's unsustainable act: stellar lifting, long overdrive,
   consuming the dead, and since the new version a conquest, a razing or a Kinetic Lance. It never
   moves the cosmic clock; what disappears early is what anyone can do with the time. One pool for
@@ -219,6 +222,7 @@ range, **standing** (0 to 100) and a rotating **demand**.
 | **I. The Long Dusk** (late Stelliferous) | 13.95 to 14 | Keep the homeworld alive or adapt; expand; prepare starless power before the Last Light |
 | **II. The Degenerate Age** | 15 to 30, 39 or 68, by the fate of matter | Live on embers, feeding worlds and black holes; survive galactic evaporation; prepare for the end of matter |
 | **III. The Black Hole Age** | from there to 100 | Spin and Hawking energy; move as small holes evaporate |
+| **IV. The Dark Era** | 100 to 10^122 | A finite budget; hold **Continuity** and complete an ending |
 
 Each age is named for the warmest thing in it: the last stars, the dead stars, the black holes,
 then nothing warmer than the sky. The Degenerate Age ends when the neutron stars, the last things
@@ -227,7 +231,14 @@ at the Great Decay (η 39) if protons decay, when they burst (η 68) under curva
 calendar does not move with it: the Tide and every fixed-date event follow the years, which turn
 to the Black Hole Age's Tide at 10^40 years (η 39) whatever the fate (`calendarEra()` in
 `src/game/fate.ts`); the intro, music, art and event pools follow the age.
-| **IV. The Dark Era** | 100 to 10^122 | A finite budget; hold **Continuity** and complete an ending |
+
+**What the universe does goes by the years, never by the turn** (all of it since 29 Dec): the same
+share of the galaxy is gone at the same date at Quick ×10, the Tide and Slow ×10. The galaxy's
+evaporation (η 18.4 to 21) and the Great Decay (η 37.5 to 39) take `goneMeanwhile` of what is left
+(`physics.ts`), the worlds wear by the Tide turns a turn covers, and so does an overdriven Hearth. New
+stars light, and supernovae take their systems, by the same count (`evolveUniverse`, `share`), one of
+each a turn at most. What people do in a turn (research, repairs, a mind's choice, an event) stays a
+turn's.
 
 **Crossings** are the great storms between ages. Preparation decides what survives:
 
@@ -338,7 +349,10 @@ the disagreement as real model uncertainty.
 
 * **Going rogue is the common fate.** A star passes within about 1 AU of a given system
   roughly once per 10^15 years; close passes strip planets. A rogue settlement loses its
-  starlight and keeps only its own heat.
+  starlight and keeps only its own heat. A bend, stated in the Codex: the game flings a world loose
+  twenty-five times more slowly (at 1 AU about once in 2.5×10^16 years, by the square of its orbit,
+  three or four times as often at the Heart and in the globular clusters), so that what is built at
+  a star has time to matter.
 * **Feeding worlds are rare.** A close-in planet spirals into its dead star through
   gravitational-wave orbital decay (an Earth mass: about 5×10^16 years from 0.02 AU, 3×10^19
   from 0.1 AU; a Jupiter mass far faster) and is peeled into a debris disk at the tidal limit.
@@ -589,7 +603,9 @@ stop them from talking.
 * Adams & Laughlin (1997), *A dying universe*, Rev. Mod. Phys. 69, 337
   ([arXiv:astro-ph/9701131](https://arxiv.org/abs/astro-ph/9701131)): end of star formation
   at η ≈ 14; blue dwarfs; brown-dwarf collision stars (about 100 per galaxy, η 15 until the galaxy evaporates, about 21);
-  galactic evaporation at 10^19 to 10^20 years; WIMP-heated white dwarfs (about 4×10^-12 L☉,
+  galactic evaporation at 10^19 to 10^20 years (a bend, stated in the Codex: nearly every star would
+  leave and a hundredth or so reach the Heart, where here a little under half are cast out and about
+  four in a hundred fall in, so that there are neighbours to reach); WIMP-heated white dwarfs (about 4×10^-12 L☉,
   63 K, fading from η 22 as the halo runs out); proton decay for 30 < η < 40 (about 400 W per white dwarf); Hawking evaporation
   `t ≈ 2×10^67 (M/M☉)^3` years; positronium forms near η 85 and decays near η 141.
 * Adams, Laughlin & Graves (2004), *Red dwarfs and the end of the main sequence*.
@@ -641,10 +657,10 @@ stop them from talking.
   shrinks; heavier ones swell, 1.6 times by 0.16 M☉ at about 0.27 L☉; the bluest, near 8,600 K,
   at 0.14 (Adams et al. 2005). New galaxies' stars carry their own peak (gen.ts flarePeak: 4 to
   80 times their red-dwarf light by mass); games begun before 8 Oct keep 8,200 K and up to 0.4 L☉,
-  the player's choice. Bends: the brightening is a step at `blueAt`, not a slow rise over the
-  star's last trillion years; and `blueAt` is log-uniform whatever the mass, so about 40% of red
-  dwarfs flare in the Dusk's first 10 Gyr (it would be about 0.1%, heaviest first): fitted to the
-  log-spaced turns. Collectors still get three times a red dwarf's light in a flare.
+  the player's choice. Bends: the flare itself is a step at `blueAt`, after a brightening of up to
+  three times (since 1 Nov, above; before it there was none); and `blueAt` is log-uniform whatever
+  the mass, so about 40% of red dwarfs flare in the Dusk's first 10 Gyr (it would be about 0.1%,
+  heaviest first): fitted to the log-spaced turns. Collectors still get three times a red dwarf's light in a flare.
 * Selsis et al. (2023), *A cool runaway greenhouse without surface magma ocean*, Nature 620, 287:
   under a steam sky the ground is about 1,250 K at the runaway's limit for a Sun-like star and
   some 550 K for one like TRAPPIST-1, not the 1,500 K and more of a fully convective model. The
@@ -669,11 +685,16 @@ stop them from talking.
   30 L☉ and 0.8 to 3 × 10^8 years, which fits about 0.5 M☉ (a 1 M☉ one would be about ten times
   brighter and shorter-lived; helium needs at least 0.3 M☉ of helium-rich matter to ignite, and
   two C/O dwarfs make a massive dwarf or a carbon-burning star instead); the helium giant's
-  1,000 L☉ is low against R CrB stars (about 10⁴ L☉), its 120,000 years the right order. Collisions
-  and mergers come some 10^8 times as often per object as in Adams & Laughlin, so that a galaxy of
-  a few thousand stars sees them.
+  1,000 L☉ is low against R CrB stars (about 10⁴ L☉), its 120,000 years the right order.
+* New stars light far oftener than they would (a bend, stated in the Codex). Adams & Laughlin give
+  each brown dwarf one collision in some 10^22 years, and white dwarfs about the same: a hundred
+  stars alight among a galaxy's 10^11 brown dwarfs, and hardly one ever among the game's 28. The game
+  has one in 4 × 10^12 years, and at most 0.6 (a merger: 0.35) for each turn of the Tide a turn
+  covers, so about ten collision stars, spread evenly over the turns until the galaxy goes, and some
+  eight mergers by η 25, one in ten of them a supernova: the same over the same years at any pace, but
+  for a slow turn, which lights one of each at most.
 * Landauer (1961): erasing a bit costs at least kT ln 2, so computing is cheaper in the cold (the
-  game halves Coldminds' and Cold Vaults' upkeep under a dark sky).
+  game halves Coldminds' and Cold Vaults' upkeep under a dark sky, and on a world adrift from its star).
 * Dyson (1979), *Time without end*, Rev. Mod. Phys. 51, 447: slowing minds; iron stars by
   about 10^1500 years; tunnelling collapse at 10^(10^26) to 10^(10^76) years; solids are liquid on
   long enough times even at zero temperature, an atom tunnelling out of place in about

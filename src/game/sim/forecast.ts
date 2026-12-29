@@ -1,7 +1,8 @@
 import { ERA_BY_ID, formatYears, logTurnLength, stepTime, turnsUntil } from '../eras';
 import { BROWN_FADE_ETA, SUPERNOVA_LY, SURFACE_LIFE, boilingAway, fallsInAt, flashBoils, flashMelts, flashShelterFor, flashSheltered, giantFlash, giantWorld, meltLineAU, rubbleGame, takesWorldsIn, dwarfFadeEta, embersOutEta, haloEta, haloMoved, haloReachesYears, lampsOver, nextStellarChange, siphonsRunning } from '../physics';
 import type { Forecast, GameState } from '../types';
-import { effectivePace, turnStep, turnsUntilYears } from './flare';
+import { effectivePace, livedShare, turnStep, turnsUntilYears } from './flare';
+import { freeEnergyTakes, gfePct, ourDrain } from './freeenergy';
 import { LANDSCAPE_FROM, fallChance, fallQuantile, vacuumKnown, vacuumOf } from '../vacuum';
 import { colonies, formOf, hasCharter, hasTech, inItsSystem, protonFateKnown, threadTotals } from './util';
 import { readsSwarms, swarmArrives, swarmSight } from './sight';
@@ -432,10 +433,12 @@ export function updateForecasts(state: GameState) {
   const rate = prev - state.gfe;
   state.civ.flags.gfe_prev = state.gfe;
   if (state.gfe < 0.92 || rate > 0.002) {
+    const ours = ourDrain(state, livedShare(state));
     add({
       kind: 'gfe',
       title: `Galactic free energy at ${Math.round(state.gfe * 100)}%`,
-      text: rate > 0.0005 ? `Falling about ${(rate * 100).toFixed(2)}% per turn. Every source and deposit yields less for everyone, and the Hunger is the main reason.` : 'Every source and deposit yields a little less for everyone.',
+      // (until 29 Dec: "the Hunger is the main reason", though one Stellar Lifter spends more than a swarm or two)
+      text: `${rate > 0.0005 ? `Falling about ${gfePct(rate)} a turn${ours > 0 ? `; our own lifters and overdriven Hearths spend ${gfePct(ours)} a turn` : ', none of it spent by lifters or overdriven Hearths of ours'}. ` : ''}${freeEnergyTakes(state)}`,
       dueYears: Infinity,
       severity: state.gfe < 0.6 ? 'danger' : 'warn',
     });

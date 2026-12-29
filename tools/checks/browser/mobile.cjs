@@ -1,15 +1,16 @@
 // Browser check: the phone layouts (styles.css, the phones block; store.ts isPhone), with a
-// touchscreen, upright at three sizes and held sideways. The top bar says the turn and how long
-// this turn and the next are, and a tap on that line opens the timeline, the forecasts and the
-// Record. Nothing in the HUD overlaps, the page never scrolls sideways, and every name on the rail
-// fits (when the real fonts are at hand: STEL_FONTS, lib.cjs). A star tapped on the map opens its
-// sheet small and stays in sight above (or beside) it; dragging the map lowers the sheet; its
-// handle steps it up. A tap leaves no tooltip, a long press shows one and presses nothing. Choose
-// on map shows the trip at the first tap and sends at Send. The magnifier mode and a PC screen keep
-// their own layouts.
+// touchscreen, upright at three sizes and held sideways, and the HUD alone at every width from 320
+// to 430 px. The top bar says the turn and how long this turn and the next are, and a tap on that
+// line opens the timeline, the forecasts and the Record. Nothing in the HUD overlaps, the page never
+// scrolls sideways, and every name on the rail fits (when the real fonts are at hand: STEL_FONTS,
+// lib.cjs). A star tapped on the map opens its sheet small and stays in sight above (or beside) it;
+// dragging the map lowers the sheet; its handle steps it up. A tap leaves no tooltip, a long press
+// shows one and presses nothing. Choose on map shows the trip at the first tap and sends at Send.
+// The magnifier mode and a PC screen keep their own layouts.
 const { check, start, finish, run } = require('../lib.cjs');
 
 const SIZES = [
+  ['narrow', 320, 568], // the HUD alone, then the rail's names at every width up to a big phone's
   ['upright', 390, 844],
   ['small', 360, 740],
   ['tablet', 625, 1000],
@@ -129,6 +130,54 @@ run(async () => {
     if (layout.fonts) check(layout.clipped.length === 0, `${name}: every name on the rail fits${layout.clipped.length ? ` (cut: ${layout.clipped.join(', ')})` : ''}`);
     else console.log(`   (${name}: the game's fonts are not at hand here, so the rail's names are not measured; STEL_FONTS)`);
     await shot('1-start');
+    if (name === 'narrow') {
+      const cut = [];
+      const paces = [];
+      const spans = [];
+      for (const ww of [320, 330, 344, 360, 370, 371, 375, 384, 385, 390, 412, 430]) {
+        await page.setViewportSize({ width: ww, height: h });
+        await page.waitForTimeout(150);
+        const names = await page.evaluate(() => [...document.querySelectorAll('.rail-label')].filter((l) => l.offsetParent && l.scrollWidth > l.clientWidth + 0.5).map((l) => l.querySelector('.rl-short')?.textContent));
+        if (names.length) cut.push(`${ww} px: ${names.join(', ')}`);
+        // the pace's button beside Sleep: each of its seven words in it, one after another
+        const pace = await page.evaluate(() => {
+          const b = document.querySelector('.pace-pick');
+          const word = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+          const was = word.textContent;
+          const bad = ['Tide', 'Quick ×10', 'Quick ×100', 'Quick ×1000', 'Slow ×10', 'Slow ×100', 'Slow ×1000'].filter((l) => {
+            word.textContent = l;
+            const s = [...document.querySelectorAll('.pace-phone .btn')];
+            return s.some((x) => x.scrollWidth > x.clientWidth + 0.5) || b.parentElement.scrollWidth > b.parentElement.clientWidth + 0.5;
+          });
+          word.textContent = was;
+          return bad;
+        });
+        if (pace.length) paces.push(`${ww} px: ${pace.join(', ')}`);
+        // the turn line: three figures to the turn, and spans as long as they come
+        const span = await page.evaluate(() => {
+          const l = document.querySelector('.chrono-line');
+          const words = [];
+          const walk = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) words.push(walk.currentNode);
+          const set = words.filter((n) => /\d/.test(n.textContent)).map((n) => [n, n.textContent]);
+          const cutAt = (turn, years) => {
+            for (const [n] of set) n.textContent = n.parentElement.closest('.cl-turn') ? turn : n.parentElement.closest('.cl-fc') ? '4' : years;
+            const s = l.querySelector('.cl-span');
+            return s.scrollWidth > s.clientWidth + 0.5 || l.scrollWidth > l.clientWidth + 0.5 || s.scrollHeight > l.clientHeight ? years : null;
+          };
+          const bad = [cutAt('1', '40 yr'), cutAt('123', '410k yr'), cutAt('123', '12.5 Myr'), cutAt('123', '10¹⁷·⁵ yr')].filter(Boolean);
+          const rows = Math.round(l.clientHeight / 16);
+          for (const [n, was] of set) n.textContent = was;
+          return { bad, rows };
+        });
+        if (span.bad.length) spans.push(`${ww} px: ${span.bad.join(', ')}`);
+      }
+      if (layout.fonts) check(cut.length === 0, `every name on the rail fits at every width from 320 to 430 px${cut.length ? ` (cut at ${cut.join('; ')})` : ''}`);
+      if (layout.fonts) check(spans.length === 0, `the turn line has room for this turn’s span and the next’s, long ones too${spans.length ? ` (cut at ${spans.join('; ')})` : ''}`);
+      if (layout.fonts) check(paces.length === 0, `and every pace on its button beside Sleep${paces.length ? ` (cut at ${paces.join('; ')})` : ''}`);
+      await page.context().browser().close();
+      continue;
+    }
 
     // a star tapped on the map: its sheet opens small, and the star stays in sight
     const home = await page.evaluate(() => window.__stel.state().civ.homeSystemId);
