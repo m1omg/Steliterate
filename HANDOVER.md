@@ -29,7 +29,8 @@ are in `docs/spoilers/`, for you only: never repeat them to the player.
 ### The last thing done (29 Dec)
 - **"Fix all the faults stop asking me for every damn thing pls"**: every open fault in these notes,
   and those met on the way, fixed in one batch (§3; CHANGELOG, "Every fault on the list"). At /next/
-  as `@@COMMIT@@`; `browser/panel-tops` and `browser/mobile` pass on the live page.
+  as `0107768`; `browser/panel-tops`, `lost-star`, `hud-fit` and `mobile` pass on the live page, whose
+  files are the tested build's, byte for byte.
 - **Its second half is a rule from now on** (§5, "Asking"): a fault is fixed and told, not offered.
 
 ### Before it (29 Dec)
@@ -116,7 +117,7 @@ last.
   |---|---|---|---|
   | Address | https://m1omg.github.io/Steliterate/ | https://m1omg.github.io/Steliterate/next/ | https://m1omg.github.io/Steliterate/archive/2026-10-27/ (and `/archive/2026-10-13/`) |
   | Branch | `main` | `next`, a copy of `claude/epic-wozniak-lyhulf` | `public/archive/` in the build, never edited |
-  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), the vacuum's falls as defeats with The Other Side, `a52daf4`, the Codex's pages, `c63ac26`, and every fault on the list, `@@COMMIT@@` (all 29 Dec); the Interregnum offered | `0279db1` (PR m1omg/Steliterate#45), and `4aaaa2a` (13 Oct) |
+  | As of | PR m1omg/Steliterate#60 (real synthwave for two films, the Long Dusk's film at the Last Gas, 4 Nov), `f85739f` | ahead of `main` since 7 Nov ("ONLY to /next"): the Interregnum paced as the Long Dusk, `76a35e7`, the Dark Era's six, `7c2e3df` (14 Nov), the vacuum's falls as defeats with The Other Side, `a52daf4`, the Codex's pages, `c63ac26`, and every fault on the list, `0107768` (all 29 Dec); the Interregnum offered | `0279db1` (PR m1omg/Steliterate#45), and `4aaaa2a` (13 Oct) |
   | Live script | `index-CgxQ4W4K.js` | `index-CELE2Ahc.js` | `index-D13F5Go2.js`, `index-B4EKBtSN.js` |
   | Saves | `steliterate2.` keys (their own; slots' data in IndexedDB `steliterate2` since 1 Nov) | the same | `steliterate.` keys |
 
@@ -495,7 +496,7 @@ has the figures for each.
   - *Balance:* Standard 202 / 74 / 102 (181 / 69 / 102 before). On 300 more seeds 202 / 65, the old
     rules 205 / 67: over the 600, 404 survive where 386 did, the edge of chance; half the rise is in
     the stable fate (68 of 164, 59 before). The rest in §4.
-  - At /next/ as `@@COMMIT@@`, script `index-CELE2Ahc.js`. Checks: `unit/by-the-years`, `unit/answers-wait`,
+  - At /next/ as `0107768`, script `index-CELE2Ahc.js`. Checks: `unit/by-the-years`, `unit/answers-wait`,
     `unit/free-energy`, `unit/film-sharpness`, `browser/panel-tops`, `browser/lost-star`,
     `browser/hud-fit`, `browser/mobile`.
 

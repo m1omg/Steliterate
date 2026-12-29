@@ -5529,5 +5529,5 @@ short that turn.
   2 parts in 10¹⁵); savecompat on its 11 saves; all 122 unit checks; the 87 browser checks, three at a
   time, in 22 minutes. One failed there and passes since, a fault of its own: `browser/save-all` read
   the first import's message, still on screen, as the answer to the second; it waits for its own now.
-  In Chromium only: the container has no Firefox. At /next/ as `@@COMMIT@@`; the main address keeps PR
-  m1omg/Steliterate#60.
+  In Chromium only: the container has no Firefox. At /next/ as `0107768`; `panel-tops`, `lost-star`,
+  `hud-fit` and `mobile` pass on the live page. The main address keeps PR m1omg/Steliterate#60.

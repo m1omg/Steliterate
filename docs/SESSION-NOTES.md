@@ -276,7 +276,7 @@ clone, with none of this session's scratch files, uploads or memory: everything 
     tablet (seen in the playtest's own pictures), films sharpening again, the galaxy aging by the years
     whatever the pace, a stranger mind's message waiting for its answer, cold thinking on a world
     flung loose, the words on free energy, and the bends stated in the Codex. CHANGELOG, "Every fault
-    on the list". At /next/ as `@@COMMIT@@` (live script `index-CELE2Ahc.js`); `main` stays at PR
+    on the list". At /next/ as `0107768` (live script `index-CELE2Ahc.js`); `main` stays at PR
     m1omg/Steliterate#60. Tested in Chromium only: no Firefox here.
   - **The audit of 31 Oct** (the player: "check for other unimplemented things too"), against the
     plans and these notes, each checked in the code:
